@@ -1,0 +1,1455 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#234e41">
+<meta name="description" content="稿簿用于记录稿件订单、管理交稿日期、统计稿费及导出明细。">
+<link rel="icon" href="data:,">
+<title>稿簿 · 单子管理系统</title>
+<script id="compatScript">
+setTimeout(function () {
+  if (!window.gaobuStarted) {
+    var node = document.getElementById("bootHelp");
+    if (node) node.hidden = false;
+  }
+}, 4500);
+</script>
+<style id="appStyle">
+:root {
+  color-scheme: light;
+  --bg: #f4f6f3; --paper: #fff; --ink: #1e3029; --muted: #596a61;
+  --green: #265641; --deep: #1c4637; --mint: #e9f2eb; --line: #dbe3db;
+  --amber: #80510c; --amber-bg: #fff0ce; --red: #9a4138; --red-bg: #fae9e5;
+  --sans: "Inter", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.5 var(--sans); }
+body:has(dialog[open]) { overflow: hidden; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 3px solid #4d896a; outline-offset: 3px; }
+button:disabled { cursor: default; }
+h1, h2, p { margin: 0; }
+.num { font-variant-numeric: tabular-nums; }
+.shell { width: min(100%, 1536px); padding-inline: clamp(20px, 4.6vw, 78px); margin-inline: auto; }
+.topbar { border-bottom: 1px solid var(--line); background: #fcfdfb; }
+.bar-inner, .brand, .storage, .head-actions, .btn, .card-top, .panel-head, .panel-title,
+.toolbar, .select-wrap, .search-wrap, .table-foot, .legend, .legend span, .dialog-title,
+.form-footer, .footer-actions, .menu-item, .dialog-kicker { display: flex; align-items: center; }
+.bar-inner { height: 66px; justify-content: space-between; gap: 16px; }
+.brand { gap: 12px; }
+.brand-mark { width: 36px; height: 36px; border-radius: 10px; background: var(--deep); display: grid; place-items: center; }
+.book { display: block; position: relative; height: 21px; width: 17px; border: 1.6px solid #e7f3db; border-radius: 2px 4px 4px 2px; }
+.book::before { content: ""; position: absolute; width: 1px; top: 0; bottom: 0; left: 3px; background: #e7f3db; }
+.book::after { content: ""; position: absolute; width: 6px; height: 1px; top: 6px; right: 2px; background: #d7e8a2; box-shadow: 0 4px #d7e8a2; }
+.brand-name { font-size: 1.3rem; letter-spacing: .05em; font-weight: 760; }
+.brand-caption { border-left: 1px solid var(--line); padding-left: 14px; color: var(--muted); font-size: .875rem; }
+.storage { gap: 8px; color: #4e6655; font-size: .84rem; }
+.storage::before, .legend i { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #61936b; }
+.storage.warn::before { background: #ba7a21; }
+.main { padding-block: 34px 40px; }
+.page-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px 24px; margin-bottom: 24px; }
+h1 { font-size: clamp(1.8rem, 2.65vw, 2.35rem); line-height: 1.22; font-weight: 740; letter-spacing: .005em; }
+.today { display: flex; align-items: center; gap: 8px; margin-top: 7px; font-size: .9rem; color: var(--muted); }
+.head-actions { gap: 10px; }
+.btn { justify-content: center; gap: 9px; border: 1px solid #cfd9d1; border-radius: 9px; min-height: 42px; padding: 9px 16px; background: #fff; white-space: nowrap; font-size: .91rem; font-weight: 600; }
+.btn:hover, .square-btn:hover { background: #f2f6f1; }
+.btn.primary { background: var(--green); border-color: var(--green); color: white; }
+.btn.primary:hover { background: var(--deep); }
+.btn.danger { background: var(--red); border-color: var(--red); color: white; }
+.icon { display: inline-block; flex: none; width: 18px; height: 18px; position: relative; color: inherit; }
+.icon::before, .icon::after { content: ""; position: absolute; box-sizing: border-box; }
+.plus::before, .plus::after, .cross::before, .cross::after { background: currentColor; border-radius: 1px; height: 1.6px; width: 14px; top: 8px; left: 2px; }
+.plus::after { transform: rotate(90deg); }
+.cross::before { transform: rotate(45deg); } .cross::after { transform: rotate(-45deg); }
+.download::before { left: 3px; bottom: 1px; width: 12px; height: 5px; border: 1.6px solid; border-top: 0; border-radius: 0 0 2px 2px; }
+.download::after { left: 5px; top: 1px; width: 8px; height: 10px; background: currentColor; clip-path: polygon(40% 0,60% 0,60% 65%,93% 44%,100% 55%,50% 100%,0 55%,8% 43%,40% 65%); }
+.chev { width: 13px; height: 14px; }
+.chev::before { width: 7px; height: 7px; border-right: 1.6px solid; border-bottom: 1.6px solid; transform: rotate(45deg); top: 2px; left: 3px; }
+.calendar::before { inset: 3px 2px 1px; border: 1.5px solid; border-radius: 3px; background: linear-gradient(currentColor,currentColor) center 3px / 100% 1px no-repeat; }
+.calendar::after { left: 5px; top: 1px; width: 1.5px; height: 5px; background: currentColor; box-shadow: 6px 0; }
+.stack::before { inset: 2px 4px 4px 1px; border: 1.5px solid; border-radius: 2px; }
+.stack::after { inset: 5px 1px 1px 5px; border: 1.5px solid; border-top: 0; border-left: 0; border-radius: 0 0 2px; }
+.wallet::before { inset: 3px 1px 2px; border: 1.5px solid; border-radius: 3px; background: linear-gradient(currentColor,currentColor) left 3px / 100% 1px no-repeat; }
+.wallet::after { right: 3px; top: 9px; width: 3px; height: 3px; border-radius: 50%; background: currentColor; }
+.checklist::before { inset: 2px 3px 1px; border: 1.5px solid; border-radius: 2px; }
+.checklist::after { left: 6px; top: 6px; width: 6px; height: 4px; border: solid currentColor; border-width: 0 0 1.5px 1.5px; transform: rotate(-45deg); }
+.clock::before { inset: 1px; border: 1.6px solid; border-radius: 50%; }
+.clock::after { top: 4px; left: 8px; width: 5px; height: 6px; border-left: 1.6px solid; border-bottom: 1.6px solid; }
+.glass::before { width: 12px; height: 12px; border: 1.6px solid; border-radius: 50%; top: 1px; left: 1px; }
+.glass::after { width: 7px; height: 1.6px; background: currentColor; transform: rotate(45deg); left: 10px; top: 13px; }
+.sorticon::before { width: 15px; height: 1.6px; top: 4px; left: 1px; background: currentColor; }
+.sorticon::after { top: 8px; left: 1px; width: 15px; height: 7px; background: linear-gradient(currentColor,currentColor) left top / 10px 1.6px no-repeat, linear-gradient(currentColor,currentColor) left bottom / 5px 1.6px no-repeat; }
+.trash::before { inset: 5px 4px 1px; border: 1.5px solid; border-radius: 0 0 2px 2px; }
+.trash::after { top: 3px; left: 2px; height: 1.5px; width: 14px; background: currentColor; box-shadow: 0 -2px 0 -0.2px currentColor; }
+.export-wrap { position: relative; }
+.export-menu { position: absolute; right: 0; top: calc(100% + 7px); min-width: 190px; z-index: 4; background: white; border: 1px solid var(--line); padding: 5px; border-radius: 11px; box-shadow: 0 10px 28px #1835281c; }
+.menu-item { width: 100%; gap: 10px; padding: 10px; border: 0; background: transparent; border-radius: 6px; text-align: left; font-size: .9rem; }
+.menu-item:hover { background: var(--mint); }
+.file-type { min-width: 41px; padding: 2px 4px; border-radius: 4px; background: #eaf0ea; color: #315742; font-size: .73rem; font-weight: 750; text-align: center; }
+.metrics { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 14px; margin-bottom: 26px; }
+.metric { display: flex; flex-direction: column; justify-content: space-between; text-align: left; position: relative; isolation: isolate; overflow: hidden; gap: 9px; min-height: 118px; padding: 16px 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; }
+button.metric:hover { border-color: #89a495; }
+.metric.total { background: var(--deep); border-color: var(--deep); color: #fff; }
+.card-top { gap: 9px; color: #4c6054; font-size: .9rem; font-weight: 580; }
+.total .card-top { color: #e1eddf; }
+.icon-tile { display: grid; place-items: center; width: 29px; height: 29px; background: #eaf2e9; border-radius: 8px; color: #467051; }
+.total .icon-tile { background: #365f4b; color: #dcebb8; }
+.review .icon-tile { background: #f1efe8; color: #74603f; }
+.soon .icon-tile { background: #fcf0da; color: #91681f; }
+.metric-value { display: flex; align-items: baseline; gap: 8px; min-width: 0; position: relative; }
+.metric-value strong { font: 650 clamp(1.8rem,2.3vw,2.3rem)/1.12 var(--sans); font-variant-numeric: tabular-nums; letter-spacing: -.035em; }
+.metric-value small { font-size: .86rem; color: var(--muted); font-weight: 500; }
+.total small { color: #d3e3d5; }
+.amount { overflow-wrap: anywhere; }
+.metric-value .amount.long { font-size: 1.35rem; }
+.card-pages { position: absolute; z-index: -1; width: 107px; height: 127px; right: -16px; bottom: -67px; border: 1px solid #72927b; border-radius: 8px; transform: rotate(-19deg); background: repeating-linear-gradient(0deg, transparent 0 14px, #71937a59 14px 15px); }
+.card-pages::before, .card-pages::after { content: ""; position: absolute; inset: -6px 6px 6px -6px; border: 1px solid #76948185; border-radius: 8px; }
+.card-pages::after { inset: -12px 12px 12px -12px; }
+.panel { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 3px 16px #18352804; }
+.panel-head { justify-content: space-between; gap: 16px; padding: 20px 22px 16px; }
+.panel-title { gap: 10px; }
+h2 { font-size: 1.2rem; font-weight: 700; }
+.record-count { background: #edf2ec; border: 1px solid #dce6dc; color: #47604c; border-radius: 7px; min-width: 27px; padding: 1px 7px; text-align: center; font-size: .82rem; }
+.tabs { display: flex; align-items: center; padding: 3px; gap: 2px; border-radius: 9px; background: #f1f4ef; }
+.tab { border: 1px solid transparent; border-radius: 7px; background: transparent; color: #55665b; font-size: .875rem; padding: 5px 13px; white-space: nowrap; }
+.tab:hover { color: var(--green); }
+.tab[aria-pressed="true"] { background: white; border-color: #dae3d8; color: var(--deep); font-weight: 650; box-shadow: 0 1px 3px #26412d12; }
+.toolbar { flex-wrap: wrap; justify-content: space-between; gap: 10px; padding: 0 22px 18px; }
+.search-wrap, .select-wrap { height: 40px; border: 1px solid #d3ddd4; border-radius: 8px; background: #fff; color: #68786e; position: relative; }
+.search-wrap { width: min(100%, 387px); padding: 0 11px; gap: 9px; }
+.search-wrap:focus-within, .select-wrap:focus-within { border-color: #598366; box-shadow: 0 0 0 2px #edf4ed; }
+.search-wrap input { border: 0; outline: 0; width: 100%; min-width: 0; background: transparent; color: var(--ink); font-size: .9rem; }
+input::placeholder, textarea::placeholder { color: #758179; }
+.select-wrap { padding-left: 11px; }
+.select-wrap .chev { position: absolute; right: 10px; pointer-events: none; }
+.select-wrap select { min-width: 0; appearance: none; background: transparent; padding: 0 30px 0 8px; border: 0; border-radius: 8px; color: #42564a; height: 100%; font-size: .875rem; cursor: pointer; }
+.table-scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; min-width: 1050px; font-size: .9rem; }
+th { font-size: .875rem; white-space: nowrap; font-weight: 600; text-align: left; color: #516359; background: #f2f5f0; border-block: 1px solid var(--line); }
+th, td { padding: 12px 9px; }
+th:first-child, td:first-child { padding-left: 22px; }
+th:last-child, td:last-child { padding-right: 22px; }
+th.numeric, td.numeric { text-align: right; }
+.sort-head { border: 0; background: transparent; padding: 0; color: inherit; font-weight: inherit; }
+.sort-head::after { content: "↕"; display: inline-block; margin-left: 3px; color: #79897d; font-size: .83em; }
+th[aria-sort="ascending"] .sort-head::after { content: "↑"; color: var(--green); }
+th[aria-sort="descending"] .sort-head::after { content: "↓"; color: var(--green); }
+td { border-bottom: 1px solid #e9eee7; vertical-align: middle; }
+.order-row { cursor: pointer; }
+.order-row:hover, .order-row:focus-visible { background: #f4f8f2; }
+.order-row:focus-visible { outline-offset: -3px; }
+.cell-value { display: block; max-width: 220px; overflow-wrap: anywhere; }
+.date-value { white-space: nowrap; }
+.note-value { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; white-space: pre-line; }
+.pill { display: inline-block; width: fit-content; margin-top: 3px; border-radius: 5px; padding: 1px 6px; white-space: nowrap; font-size: .78rem; font-weight: 580; }
+.pill.near { color: var(--amber); background: var(--amber-bg); }
+.pill.late { color: var(--red); background: var(--red-bg); }
+.pill.unseen { margin: 0; color: #645b48; background: #f2f0ea; }
+.empty { text-align: center; padding: 25px 15px 29px; }
+.empty h3 { margin: 12px 0 4px; font-size: 1.04rem; font-weight: 650; }
+.empty p { color: var(--muted); font-size: .875rem; margin: 0 0 7px; }
+.empty-art { position: relative; margin: 0 auto; width: 96px; height: 64px; }
+.empty-art::before { content: ""; position: absolute; bottom: 2px; left: 9px; width: 78px; height: 40px; border-radius: 50%; background: #e9f1e6; transform: rotate(-8deg); }
+.paper-back, .paper-front { position: absolute; border: 1.5px solid #9db79f; border-radius: 5px; width: 38px; height: 47px; }
+.paper-back { top: 6px; left: 29px; background: #dce9d8; transform: rotate(-16deg); }
+.paper-front { top: 9px; left: 36px; background: #fcfdf6; transform: rotate(8deg); border-color: #708e70; box-shadow: 2px 3px 0 #5f815316; }
+.paper-front::before { content: ""; position: absolute; width: 18px; height: 2px; border-radius: 2px; top: 12px; left: 8px; background: #718c6c; box-shadow: 0 7px #a4b89b, 0 14px #becbb0; }
+.pencil { position: absolute; left: 62px; top: 23px; width: 7px; height: 32px; border-radius: 2px; transform: rotate(38deg); background: linear-gradient(to right,#83a46e 42%,#52744f 42%); }
+.pencil::after { content: ""; position: absolute; top: 100%; left: 0; border: solid transparent; border-width: 6px 3.5px 0; border-top-color: #62745a; }
+.link-btn { border: 0; background: transparent; padding: 3px 6px; color: var(--green); font-size: .9rem; font-weight: 650; }
+.link-btn:hover { text-decoration: underline; }
+.table-foot { border-top: 1px solid var(--line); justify-content: space-between; flex-wrap: wrap; gap: 8px 18px; min-height: 47px; padding: 10px 22px; color: var(--muted); font-size: .82rem; }
+.legend { flex-wrap: wrap; gap: 12px; }
+.legend span { gap: 6px; }
+.legend .dot-near { background: #ca9e4b; } .legend .dot-late { background: #b76b61; }
+.source-foot { margin-top: 14px; text-align: right; }
+.source-foot button { border: 0; background: transparent; padding: 4px 0; color: var(--muted); font-size: .82rem; text-decoration: underline; text-underline-offset: 3px; }
+.source-foot button:hover { color: var(--green); }
+.notice { background: #fff1d7; border: 1px solid #dfc596; color: #684a18; border-radius: 9px; padding: 10px 14px; margin-bottom: 16px; font-size: .9rem; }
+dialog { padding: 0; border: 1px solid #dbe4da; color: var(--ink); background: #fff; border-radius: 17px; box-shadow: 0 22px 76px #152b2433; }
+dialog::backdrop { background: #15291f65; }
+#editor { width: min(610px, calc(100% - 32px)); max-height: calc(100dvh - 40px); overflow: hidden; }
+#orderForm { display: flex; flex-direction: column; max-height: calc(100dvh - 44px); }
+.dialog-title { justify-content: space-between; padding: 18px 24px; gap: 14px; border-bottom: 1px solid var(--line); }
+.dialog-kicker { gap: 10px; }
+.square-btn { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 8px; background: #f0f4ef; color: #435a4b; }
+.form-scroll { padding: 20px 24px; overflow-y: auto; min-height: 0; }
+.field-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px 16px; }
+.field { display: flex; flex-direction: column; gap: 5px; min-width: 0; font-size: .9rem; font-weight: 600; }
+.field small { color: var(--muted); font-weight: 400; font-size: .8rem; }
+.wide { grid-column: 1/-1; }
+.field input, .field textarea { width: 100%; min-width: 0; border: 1px solid #cfdacf; border-radius: 7px; padding: 8px 10px; background: #fff; min-height: 40px; font-size: 1rem; font-weight: 400; }
+.field input[type=date] { appearance: none; line-height: 1.35; }
+.field textarea { resize: vertical; min-height: 68px; }
+.form-footer { justify-content: space-between; gap: 9px; padding: 12px 24px; background: #f7f9f5; border-top: 1px solid var(--line); }
+.footer-actions { margin-left: auto; gap: 9px; }
+.delete-link { color: var(--red); border: 0; background: transparent; padding-left: 0; }
+.form-error { font-size: .9rem; color: #963d32; margin: 12px 0 0; }
+#confirmDelete { width: min(400px, calc(100% - 30px)); padding: 24px; }
+#confirmDelete p { color: var(--muted); margin: 10px 0 22px; overflow-wrap: anywhere; }
+#confirmDelete .footer-actions { justify-content: end; }
+.toast { position: fixed; z-index: 5; bottom: 22px; left: 50%; transform: translateX(-50%); max-width: calc(100% - 30px); padding: 10px 18px; border-radius: 9px; background: var(--deep); color: white; box-shadow: 0 6px 20px #173c2d29; text-align: center; font-size: .9rem; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+@media (max-width: 950px) {
+  .shell { padding-inline: 24px; } .metric { padding: 14px; } .metrics { gap: 10px; }
+}
+@media (max-width: 720px) {
+  .shell { padding-inline: 16px; } .bar-inner { height: 56px; } .brand { gap: 8px; }
+  .brand-mark { width: 32px; height: 32px; } .brand-caption { font-size: .82rem; padding-left: 8px; }
+  .main { padding-block: 22px 24px; } .page-head { margin-bottom: 17px; gap: 14px; }
+  .head-actions { gap: 7px; } .head-actions .btn { padding-inline: 10px; }
+  .metrics { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; margin-bottom: 18px; }
+  .metric { min-height: 98px; padding: 12px 14px; gap: 8px; border-radius: 11px; }
+  .metric-value strong { font-size: 1.8rem; } .card-top { gap: 7px; font-size: .87rem; }
+  .panel-head { flex-wrap: wrap; padding: 15px 14px 12px; gap: 12px; } .panel { border-radius: 12px; }
+  .tabs { max-width: 100%; flex-wrap: wrap; } .tab { padding: 5px 9px; }
+  .toolbar { padding: 0 14px 14px; gap: 8px; } .search-wrap { flex: 1 1 200px; width: auto; }
+  .select-wrap select { padding-left: 5px; }
+  .table-scroll { overflow: visible; } table, tbody { display: block; width: 100%; min-width: 0; }
+  thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .order-row { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px 12px; padding: 13px 14px; border-top: 1px solid var(--line); }
+  .order-row:nth-child(even) { background: #f8faf7; }
+  .order-row td, .order-row td:first-child, .order-row td:last-child { display: block; text-align: left; padding: 0; border: 0; min-width: 0; }
+  td::before { content: attr(data-label); display: block; font-size: .78rem; color: #627267; margin-bottom: 1px; }
+  .cell-value { max-width: none; } .pill { margin: 0 0 0 4px; } .pill.unseen { margin: 0; }
+  .empty { border-top: 1px solid var(--line); } .table-foot { padding: 10px 14px; }
+}
+@media (max-width: 480px) {
+  .page-head { align-items: flex-start; } .head-actions { width: 100%; }
+  .head-actions .btn { min-height: 39px; } .panel-head { display: block; }
+  .tabs { width: fit-content; margin-top: 12px; } .tab { padding: 5px 8px; }
+  .toolbar { align-items: stretch; } .search-wrap { flex-basis: 100%; } .search-wrap input { font-size: 16px; }
+  .select-wrap { height: 36px; } .export-menu { left: 0; right: auto; }
+  .dialog-title { padding: 13px 16px; } .form-scroll { padding: 14px 16px; }
+  .field-grid { gap: 12px 10px; } .form-footer { padding: 10px 14px; }
+  #editor { width: calc(100% - 16px); max-height: calc(100dvh - 16px); }
+  #orderForm { max-height: calc(100dvh - 20px); }
+  .form-footer .btn { padding-inline: 10px; } .table-foot { align-items: flex-start; }
+}
+@media (max-width: 345px) {
+  .brand-caption { display: none; } .field-grid { grid-template-columns: minmax(0,1fr); }
+  .metrics { gap: 7px; } .metric { padding-inline: 9px; } .card-top { gap: 4px; font-size: .84rem; }
+  .card-top .icon-tile { width: 23px; height: 25px; } .tab { padding: 5px; font-size: .82rem; }
+}
+
+.dashboard { margin: 0 0 25px; }
+.dash-head,.mini-filters,.cash-fig,.list-options,.backup-actions { display:flex; align-items:center; gap:9px; }
+.dash-head { justify-content:space-between; flex-wrap:wrap; gap:7px 14px; margin-bottom:10px; }
+.dash-head h2 { font-size:1.1rem; }
+.mini-filters button { background:#fff; border:1px solid var(--line); border-radius:7px; padding:4px 9px; font-size:.84rem; color:var(--muted); }
+.mini-filters b { color:var(--deep); padding-left:3px; font-variant-numeric:tabular-nums; }
+.timeline-grid,.cash-grid { display:grid; gap:12px; }
+.timeline-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.timeline-grid .metric { min-height:95px; padding:12px 17px; }
+.timeline-grid .metric-value strong { font-size:1.85rem; }
+.metric.late .icon-tile {color:#995246;background:#f8ece6;}
+.cash-grid { margin-top:10px; grid-template-columns:repeat(3,minmax(0,1fr)); }
+.cash-card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px 17px; text-align:left; }
+.cash-card:hover,.financial-strip button:hover,.mini-filters button:hover { background:#f8faf6; }
+.cash-label { display:flex;align-items:center;gap:8px;font-size:.89rem;font-weight:600;color:#49594f; }
+.cash-label i { width:4px; height:14px; background:var(--tag-ink); border-radius:3px; }
+.balance { --tag-ink:#9c4836;--tag-bg:#faeae4; } .deposit { --tag-ink:#855a0b;--tag-bg:#fff0cc; } .teacherFee { --tag-ink:#534c8a;--tag-bg:#edeaf9; }
+.cash-fig { justify-content:space-between; margin-top:7px; gap:6px; flex-wrap:wrap; }
+.cash-fig strong,.financial-strip strong { font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.cash-fig strong { font-size:1.58rem;line-height:1.25;letter-spacing:-.025em; }
+.cash-fig small { color:var(--tag-ink);background:var(--tag-bg);border-radius:6px;padding:2px 7px; }
+.financial-strip { display:grid;grid-template-columns:repeat(3,minmax(0,1fr)); border:1px solid var(--line); border-radius:11px; background:#fff; margin-top:10px; overflow:hidden; }
+.financial-strip button { border:0;border-left:1px solid var(--line);background:transparent;display:flex;align-items:baseline;justify-content:space-between;gap:7px;padding:10px 16px;text-align:left; }
+.financial-strip button:first-child {border-left:0;} .financial-strip span {color:var(--muted);font-size:.87rem;}
+.financial-strip strong {font-size:1.13rem;} .financial-strip [data-view=profit] strong {color:var(--green);}
+.dashboard button[aria-pressed=true] { outline:2px solid #74917a;outline-offset:-2px; }
+.scope-note,.backup-caption {color:var(--muted);font-size:.84rem;} .scope-note {margin-top:7px;}
+.tabs {flex-wrap:wrap;} .list-options {flex-wrap:wrap;} .list-options .select-wrap:first-child {padding-left:2px;}
+table {min-width:1490px;} td[data-label=日期] {min-width:146px;} td .flag-list {display:flex;flex-wrap:wrap;gap:3px;max-width:152px;margin-top:4px;}
+.pay-badge {font-size:.74rem;white-space:nowrap;display:inline-block;padding:1px 5px;border-radius:4px;font-weight:600;color:var(--tag-ink);background:var(--tag-bg);}
+.pay-badge.paid {color:#47624b;background:#edf2ec;} .cash-cell {display:flex;flex-direction:column;align-items:flex-start;gap:4px;}
+.amount-diff {color:var(--amber);font-size:.76rem;white-space:nowrap;}
+.pay-block { margin:18px 0 0; padding:11px 13px 13px; border:1px solid var(--line);border-radius:9px; }
+.pay-block legend {font-size:.94rem;font-weight:650;padding-inline:4px;}
+.pay-entry {display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:10px;align-items:end;margin-bottom:10px;}
+.field select { border:1px solid #cfdacf;background:#fff;min-height:40px;border-radius:7px;padding:8px 10px; font-size:1rem; }
+.amount-check,.import-preview {border-radius:7px;padding:9px 11px;margin:8px 0;background:#fff2d6;color:#785514;font-size:.88rem;}
+.progress-field {max-width:220px;margin-top:8px;}
+.backup-box { width:min(510px,calc(100% - 22px)); max-height:calc(100dvh - 24px); overflow:auto; }
+.backup-body {padding:18px 22px;} .backup-body h3 {font-size:1rem;margin:18px 0 4px;}
+.backup-actions {flex-wrap:wrap;margin:10px 0;} .backup-slot {display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:.88rem;}
+.backup-slot small {display:block;color:var(--muted);} .backup-body .backup-caption {margin:7px 0;}
+.import-preview {color:var(--ink);background:var(--mint);} .import-preview p {margin:5px 0;} .source-foot a {margin-right:12px;color:var(--muted);font-size:.83rem;}
+button:disabled {opacity:.58;} .notice .link-btn {color:inherit;text-decoration:underline;}
+@media(max-width:720px){
+  .timeline-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+  .cash-grid {grid-template-columns:1fr;gap:5px;} .cash-card {display:flex;align-items:center;justify-content:space-between;gap:5px;padding:9px 12px;}
+  .cash-fig {margin:0;justify-content:flex-end;} .cash-fig strong {font-size:1.15rem;}
+  .financial-strip button {display:block;padding:9px;} .financial-strip span,.financial-strip strong {display:block;}
+  table {min-width:0;} td[data-label=日期] {min-width:0;} .scope-note {line-height:1.5;}
+  .panel-head .tabs {margin-top:8px;} .list-options {gap:6px;} .head-actions {flex-wrap:wrap;}
+}
+@media(max-width:380px){.toolbar {padding-inline:10px;} .list-options {gap:4px;} .list-options .select-wrap {padding-left:2px;} .list-options select {font-size:.8rem;padding-right:20px;} .list-options .sorticon {display:none;} .head-actions .btn {padding-inline:8px;font-size:.83rem;}.financial-strip span{font-size:.78rem;}.cash-label{font-size:.84rem;}.pay-entry{grid-template-columns:minmax(0,1fr) 82px;}}
+
+/* Order summaries and grouped details */
+.order-list {border-top:1px solid var(--line);}
+.order-item {border-bottom:1px solid var(--line);background:#fff;}
+.order-item:last-child {border-bottom:0;}
+.order-overview {display:grid;grid-template-columns:minmax(160px,1.65fr) minmax(140px,1fr) minmax(115px,.76fr) auto;gap:18px;align-items:center;padding:17px 22px;}
+.order-item:hover .order-overview {background:#f7faf6;}
+.order-main,.order-finance,.order-deadline {min-width:0;}
+.edit-summary {border:0;background:transparent;padding:0;text-align:left;color:var(--ink);font-size:1.03rem;font-weight:680;overflow-wrap:anywhere;}
+.edit-summary:hover {color:var(--green);text-decoration:underline;text-underline-offset:3px;}
+.order-context,.order-code,.summary-caption {font-size:.86rem;color:var(--muted);overflow-wrap:anywhere;}
+.order-code {margin-right:7px;font-variant-numeric:tabular-nums;letter-spacing:.02em;}
+.order-context {margin-top:3px;}
+.summary-amount {font-weight:650;font-variant-numeric:tabular-nums;}
+.order-finance {text-align:right;} .order-finance .summary-caption {margin-right:6px;}
+.flag-list {display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;} .order-finance .flag-list {justify-content:flex-end;}
+.order-deadline {border-left:1px solid var(--line);padding-left:18px;} .order-deadline .summary-caption {display:block;}
+.list-actions {display:flex;gap:5px;align-items:center;}
+.list-actions button {min-height:40px;font-size:.87rem;white-space:nowrap;}
+.detail-toggle {background:white;border:1px solid var(--line);border-radius:7px;color:var(--green);padding:5px 10px;font-weight:600;}
+.order-meta {padding:0 22px 14px;}
+.order-group {border-top:1px solid var(--line);padding:12px 0 3px;}
+.order-group h3 {margin:0 0 6px;font-size:.92rem;color:var(--green);}
+.order-values {margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;}
+.order-values>div {display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:baseline;border-bottom:1px dashed #e4e9e3;padding:6px 0;min-width:0;}
+.order-values dt {color:var(--muted);font-size:.87rem;}
+.order-values dd {margin:0;font-size:.94rem;overflow-wrap:anywhere;white-space:pre-wrap;}
+.order-values .money-cell {text-align:right;font-variant-numeric:tabular-nums;}
+.order-values .pay-badge {margin-left:7px;} .order-values .detail-note {grid-column:1/-1;}
+.order-deadline .pill {margin-left:4px;} .order-finance .amount-diff {display:block;}
+.pay-badge {font-size:.78rem;}
+/* Keep the toolbar and validation message out of the scrolling part of the form. */
+dialog:not([open]) {display:none;}
+dialog[data-fallback][open] {display:block;position:fixed;inset:0;margin:auto;z-index:100;width:calc(100% - 24px);height:fit-content;max-height:93vh;box-shadow:0 0 0 100vmax #172e2590;}
+#storageHelp[data-fallback][open],#confirmDelete[data-fallback][open] {z-index:102;}
+#editor {width:min(736px,calc(100% - 32px));max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);}
+#orderForm {max-height:calc(100vh - 44px);max-height:calc(100dvh - 44px);min-height:0;display:flex;flex-flow:column nowrap;}
+#editor .dialog-title,.form-footer,#formError {flex:none;}
+#editor .dialog-title {background:#fff;}
+#editorTitle:focus {outline:none;}
+.form-scroll {flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scroll-padding:12px;padding-block:16px 20px;}
+.entry-group {margin:0;padding:4px 0 17px;min-width:0;border:0;}
+.entry-group+.entry-group {border-top:1px solid var(--line);padding-top:9px;}
+.entry-group legend {float:left;width:100%;font-weight:700;font-size:1rem;color:var(--deep);margin:0 0 10px;display:flex;align-items:center;gap:8px;}
+.entry-group legend::before {content:"";width:4px;height:17px;background:#72957d;border-radius:4px;}
+.entry-group .field-grid {clear:both;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;}
+.field input,.field textarea,.field select,.custom-country input {min-height:44px;width:100%;border:1px solid #c9d6cc;border-radius:8px;font-size:1rem;font-weight:400;background:#fff;padding:8px 10px;min-width:0;}
+.field select {appearance:none;padding-right:26px;background-image:linear-gradient(45deg,transparent 50%,#5f7567 50%),linear-gradient(135deg,#5f7567 50%,transparent 50%);background-position:calc(100% - 15px) 51%,calc(100% - 10px) 51%;background-size:5px 5px;background-repeat:no-repeat;}
+.field input[inputmode=decimal] {text-align:right;font-variant-numeric:tabular-nums;}
+.field input[type=date] {appearance:auto;display:block;min-width:0;max-width:100%;}
+.req {font-size:.72rem;color:#8e4436;font-weight:650;margin-left:3px;}
+.pay-pair {display:grid;grid-template-columns:minmax(0,1fr) 77px;align-items:end;gap:5px;}
+.country-field {min-width:0;}
+.custom-country {display:flex;flex-direction:column;gap:4px;margin-top:7px;font-size:.9rem;font-weight:600;}
+.school-field {position:relative;}
+.school-control {display:flex;align-items:stretch;position:relative;}
+.school-control input {padding-right:45px;}
+.school-control button {position:absolute;right:1px;inset-block:1px;width:40px;background:transparent;border:0;color:var(--green);}
+#schoolOptions {position:absolute;top:100%;left:0;right:0;z-index:4;margin-top:2px;max-height:172px;overflow:auto;border:1px solid #bccdc0;border-radius:8px;background:white;box-shadow:0 5px 18px #16332324;}
+#schoolOptions button {display:block;width:100%;min-height:40px;border:0;background:#fff;text-align:left;padding:7px 10px;font-weight:450;}
+#schoolOptions button:hover,#schoolOptions [aria-selected=true] {background:var(--mint);}
+input[aria-invalid=true],select[aria-invalid=true] {border-color:#ae473b!important;box-shadow:0 0 0 1px #ae473b;}
+#formError {margin:0;padding:8px 16px;background:#ffefe9;color:#853524;border-top:1px solid #ead0c4;}
+.form-footer {padding:10px 18px;position:relative;z-index:2;background:#fff;box-shadow:0 -3px 12px #29483208;}
+#saveOrder {min-height:48px;min-width:145px;font-size:1.02rem;}
+.form-footer .btn {min-height:44px;} .amount-check {margin:0;}
+#storageHelp {width:min(490px,calc(100% - 22px));}
+#storageHelp p {margin:0 0 12px;} #storageHelp .backup-actions {gap:8px;}
+#rescueCopy summary {cursor:pointer;color:var(--green);font-size:.9rem;}
+#rescueText {display:block;margin:8px 0;width:100%;font-family:monospace;font-size:16px;}
+.toast {bottom:max(22px,env(safe-area-inset-bottom));z-index:15;}
+@media(max-width:720px) {
+  .order-overview {grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:14px;}
+  .order-main {grid-column:1/-1;}
+  .order-finance {grid-column:1;text-align:left;} .order-finance .flag-list {justify-content:flex-start;}
+  .order-deadline {grid-column:2;grid-row:2;text-align:right;border:0;padding:0;}
+  .list-actions {grid-column:1/-1;justify-content:flex-end;} .list-actions button {min-height:40px;}
+  .order-meta {padding:0 14px 10px;}
+  .order-values,.entry-group .field-grid {grid-template-columns:minmax(0,1fr);}
+  #editor[open],#editor[data-fallback][open] {position:fixed;top:var(--edit-top,0px);right:0;bottom:auto;left:0;margin:0;width:100%;max-width:none;height:var(--edit-height,100vh);height:var(--edit-height,100dvh);max-height:none;border:0;border-radius:0;}
+  #orderForm {height:100%;max-height:none;}
+  #editor .dialog-title {padding:8px 16px;padding-top:max(8px,env(safe-area-inset-top));}
+  .form-scroll {padding:14px 16px;}.entry-group .field-grid {gap:12px;}
+  .form-footer {padding:9px 12px;padding-bottom:max(10px,env(safe-area-inset-bottom));}
+  .form-footer .footer-actions {flex:1;justify-content:flex-end;} #saveOrder {flex:1;min-width:100px;min-height:50px;}
+  .form-footer .delete-link {font-size:.85rem;gap:3px;}
+}
+
+.order-context {display:block;}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="shell bar-inner">
+  <div class="brand"><span class="brand-mark" aria-hidden="true"><i class="book"></i></span><span class="brand-name">稿簿</span><span class="brand-caption">单子管理系统</span></div>
+  <span class="storage" id="storageStatus" role="status">正在读取记录</span>
+</div></header>
+<main class="shell main">
+  <div class="page-head">
+    <div><h1>单子工作台</h1><div class="today"><i class="icon calendar" aria-hidden="true"></i><time id="today"></time></div></div>
+    <div class="head-actions"><button class="btn" id="openBackups" type="button">备份与恢复</button>
+      <div class="export-wrap" id="exportWrap">
+        <button class="btn" id="exportToggle" type="button" aria-expanded="false" aria-controls="exportMenu"><i class="icon download" aria-hidden="true"></i>导出全部<i class="icon chev" aria-hidden="true"></i></button>
+        <div class="export-menu" id="exportMenu" hidden>
+          <button class="menu-item" id="exportXlsx" type="button"><span class="file-type" aria-hidden="true">XLSX</span>导出 Excel</button>
+          <button class="menu-item" id="exportCsv" type="button"><span class="file-type" aria-hidden="true">CSV</span>导出 CSV</button>
+        </div>
+      </div>
+      <button class="btn primary" id="add" type="button"><i class="icon plus" aria-hidden="true"></i>新增单子</button>
+    </div>
+  </div>
+  <noscript><p class="notice">请启用 JavaScript，或在 Safari、Chrome 中打开本页。</p></noscript>
+  <p class="notice" id="bootHelp" role="alert" hidden>当前浏览器未能启动稿簿。请用系统 Safari 或 Chrome 打开链接；在微信中可点右上角菜单，选择在浏览器打开。</p>
+  <div class="notice" id="notice" role="alert" hidden><span id="noticeText"></span> <button id="retryLoad" class="link-btn" type="button">重新读取</button> <button id="noticeBackup" class="link-btn" type="button" hidden>导出备份 JSON</button></div>
+  <section class="dashboard" aria-labelledby="dashTitle">
+    <div class="dash-head"><h2 id="dashTitle">订单仪表盘</h2><div class="mini-filters"><button type="button" data-view="all">总单数 <b data-stat="all">0</b></button><button type="button" data-view="unchecked">未核对 <b data-stat="unchecked">0</b></button></div></div>
+    <div class="timeline-grid"><button type="button" class="metric total" data-view="active"><span class="card-top"><span class="icon-tile"><i class="icon stack" aria-hidden="true"></i></span>进行中单子</span><span class="metric-value"><strong data-stat="active">0</strong><small>单</small></span><span class="card-pages" aria-hidden="true"></span></button>
+<button type="button" class="metric today" data-view="today"><span class="card-top"><span class="icon-tile"><i class="icon calendar" aria-hidden="true"></i></span>今日到期</span><span class="metric-value"><strong data-stat="today">0</strong><small>单</small></span></button>
+<button type="button" class="metric soon" data-view="soon"><span class="card-top"><span class="icon-tile"><i class="icon clock" aria-hidden="true"></i></span>3 天内到期</span><span class="metric-value"><strong data-stat="soon">0</strong><small>单</small></span></button>
+<button type="button" class="metric late" data-view="late"><span class="card-top"><span class="icon-tile"><i class="icon clock" aria-hidden="true"></i></span>已逾期</span><span class="metric-value"><strong data-stat="late">0</strong><small>单</small></span></button></div>
+    <div class="cash-grid"><button type="button" class="cash-card balance" data-view="balanceDue"><span class="cash-label"><i aria-hidden="true"></i>客户尾款未收</span><span class="cash-fig"><strong data-stat="balanceDueAmount">0.00</strong><small><b data-stat="balanceDue">0</b> 单</small></span></button>
+<button type="button" class="cash-card deposit" data-view="depositDue"><span class="cash-label"><i aria-hidden="true"></i>客户定金未收</span><span class="cash-fig"><strong data-stat="depositDueAmount">0.00</strong><small><b data-stat="depositDue">0</b> 单</small></span></button>
+<button type="button" class="cash-card teacherFee" data-view="teacherDue"><span class="cash-label"><i aria-hidden="true"></i>给老师的费用未付</span><span class="cash-fig"><strong data-stat="teacherDueAmount">0.00</strong><small><b data-stat="teacherDue">0</b> 单</small></span></button></div>
+    <div class="financial-strip"><button type="button" data-view="fees"><span>客户稿费合计</span><strong data-stat="fees">0.00</strong></button>
+<button type="button" data-view="costs"><span>给老师费用合计</span><strong data-stat="costs">0.00</strong></button>
+<button type="button" data-view="profit"><span>利润合计</span><strong data-stat="profit">0.00</strong></button></div>
+    <p class="scope-note">到期提醒按进行中的单子计算，3 天内含今天。收付款和利润统计全部单子，空金额按 0 计。</p>
+  </section>
+  <section class="panel" aria-labelledby="tableTitle">
+    <div class="panel-head"><div class="panel-title"><h2 id="tableTitle">单子明细</h2><span class="record-count num" id="resultCount" aria-label="当前记录数">0</span></div>
+      <div class="tabs" role="group" aria-label="收付款筛选"><button class="tab" type="button" data-filter="all" aria-pressed="true">全部</button><button class="tab" type="button" data-filter="balanceDue" aria-pressed="false">尾款未付</button><button class="tab" type="button" data-filter="depositDue" aria-pressed="false">定金未付</button><button class="tab" type="button" data-filter="teacherDue" aria-pressed="false">老师费用未付</button></div>
+    </div>
+    <div class="toolbar">
+      <label class="search-wrap"><i class="icon glass" aria-hidden="true"></i><input id="search" type="search" aria-label="搜索编号、国家、学校、专业、对接老师或备注" placeholder="搜索编号、国家、学校、专业、对接老师或备注" autocomplete="off"></label>
+      <div class="list-options"><label class="select-wrap"><select id="filterSelect" aria-label="筛选单子"><option value="all">全部单子</option><option value="active">进行中</option><option value="today">今日到期</option><option value="soon">3 天内到期</option><option value="late">已逾期</option><option value="balanceDue">尾款未付</option><option value="depositDue">定金未付</option><option value="teacherDue">老师费用未付</option><option value="unchecked">未核对</option><option value="finished">已完成</option><option value="fees">客户稿费合计</option><option value="costs">给老师费用合计</option><option value="profit">利润合计</option></select><i class="icon chev" aria-hidden="true"></i></label><label class="select-wrap"><i class="icon sorticon" aria-hidden="true"></i><select id="sort" aria-label="排序方式">
+        <option value="due-asc">交稿时间 · 近到远</option><option value="due-desc">交稿时间 · 远到近</option>
+        <option value="date-desc">日期 · 新到旧</option><option value="date-asc">日期 · 旧到新</option>
+      </select><i class="icon chev" aria-hidden="true"></i></label></div>
+    </div>
+    <div id="rows" class="order-list" aria-label="单子列表"></div>
+    <div class="empty" id="empty">
+      <div class="empty-art" aria-hidden="true"><i class="paper-back"></i><i class="paper-front"></i><i class="pencil"></i></div>
+      <h3 id="emptyTitle">还没有单子</h3><p id="emptyText">从这里开始记录已谈好的稿件订单。</p>
+      <button class="link-btn" id="emptyAction" type="button">新增第一笔单子</button>
+    </div>
+    <div class="table-foot"><span id="tableHint">点击单子可编辑</span><div class="legend" aria-label="交稿提示">
+      <span><i class="dot-near"></i>今天至未来 3 天</span><span><i class="dot-late"></i>已逾期</span>
+    </div></div>
+  </section>
+  <div class="source-foot"><button id="downloadSource" type="button">下载单文件网页版</button></div>
+</main>
+<dialog id="editor" aria-labelledby="editorTitle">
+  <form id="orderForm" autocomplete="off" novalidate>
+    <div class="dialog-title"><div class="dialog-kicker"><span class="icon-tile" aria-hidden="true"><i class="icon stack"></i></span><h2 id="editorTitle" tabindex="-1">新增单子</h2></div>
+      <button type="button" class="square-btn" id="closeEditor" aria-label="关闭编辑窗口"><i class="icon cross" aria-hidden="true"></i></button>
+    </div>
+    <div class="form-scroll"><fieldset class="entry-group"><legend>基本信息</legend><div class="field-grid">
+<label class="field"><span>编号 <small>手动填写，可留空</small></span><input name="code" type="text" aria-label="编号"></label>
+<label class="field"><span>日期 <b class="req">必填</b></span><input name="date" type="date" min="0001-01-01" max="9999-12-31" required aria-label="日期"></label>
+<div class="country-field"><label class="field">国家<select id="countryChoice" name="country" aria-label="国家"><option value="">选择国家</option><option>中国</option><option>新加坡</option><option>英国</option><option>美国</option><option>澳大利亚</option><option>加拿大</option><option>新西兰</option><option>其他</option></select></label><label class="custom-country" id="customCountry" hidden><span>国家名称 <b class="req">必填</b></span><input name="countryOther" type="text" aria-label="国家名称" placeholder="输入国家或地区名称"></label></div>
+<div class="field school-field"><label for="schoolInput">学校</label><div class="school-control"><input id="schoolInput" name="school" type="text" role="combobox" aria-autocomplete="list" aria-controls="schoolOptions" aria-expanded="false" placeholder="输入或选择学校" autocomplete="off"><button type="button" id="toggleSchools" aria-label="选择常用学校" aria-expanded="false" aria-controls="schoolOptions"><i class="icon chev" aria-hidden="true"></i></button></div><div id="schoolOptions" role="listbox" aria-label="学校建议" hidden></div></div>
+<label class="field">专业<input name="major" type="text" placeholder="填写专业"></label>
+<label class="field">字数<input name="words" type="number" min="0" step="1" inputmode="numeric" placeholder="填写字数"></label>
+</div></fieldset><fieldset class="entry-group"><legend>费用</legend><div class="field-grid">
+<label class="field">客户稿费<input name="fee" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></label>
+<div class="pay-pair"><label class="field">客户定金<input name="deposit" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></label><label class="field"><span class="sr-only">客户定金状态</span><select name="depositStatus" aria-label="客户定金状态"><option>未付</option><option>已付</option></select></label></div>
+<div class="pay-pair"><label class="field">客户尾款<input name="balance" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></label><label class="field"><span class="sr-only">客户尾款状态</span><select name="balanceStatus" aria-label="客户尾款状态"><option>未付</option><option>已付</option></select></label></div>
+<label class="field">支付方式<input name="payment" type="text" placeholder="自由填写支付方式"></label>
+<p id="amountCheck" class="amount-check wide" role="status" hidden></p>
+</div></fieldset><fieldset class="entry-group"><legend>对接与交付</legend><div class="field-grid">
+<label class="field">对接老师<input name="teacher" type="text" placeholder="填写老师姓名"></label>
+<div class="pay-pair"><label class="field">给老师的费用<input name="teacherFee" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></label><label class="field"><span class="sr-only">给老师的费用状态</span><select name="teacherStatus" aria-label="给老师的费用状态"><option>未付</option><option>已付</option></select></label></div>
+<label class="field">交稿时间<input name="due" type="date" min="0001-01-01" max="9999-12-31"></label>
+<label class="field">核对<input name="review" type="text" placeholder="自由填写，留空表示未核对"></label>
+<label class="field wide">备注<textarea name="note" rows="2" placeholder="填写订单备注"></textarea></label>
+<label class="field">订单进度<select name="progress"><option>进行中</option><option>已完成</option></select></label>
+</div></fieldset></div>
+    <p class="form-error" id="formError" role="alert" aria-live="assertive" hidden></p>
+    <div class="form-footer">
+      <button class="btn delete-link" id="deleteOrder" type="button" hidden><i class="icon trash" aria-hidden="true"></i>删除单子</button>
+      <div class="footer-actions"><button type="button" class="btn" id="cancelEdit">取消</button><button type="submit" class="btn primary" id="saveOrder">保存单子</button></div>
+    </div>
+  </form>
+</dialog>
+<dialog id="confirmDelete" aria-labelledby="deleteTitle" aria-describedby="deleteSummary">
+  <h2 id="deleteTitle">删除这笔单子？</h2><p id="deleteSummary"></p>
+  <div class="footer-actions"><button class="btn" type="button" id="keep" autofocus>保留单子</button><button class="btn danger" type="button" id="confirmRemove">确认删除</button></div>
+</dialog>
+<dialog id="backups" class="backup-box" aria-labelledby="backupTitle"><div class="dialog-title"><h2 id="backupTitle">备份与恢复</h2><button type="button" id="closeBackup" class="square-btn" aria-label="关闭备份窗口"><i class="icon cross" aria-hidden="true"></i></button></div>
+  <div class="backup-body"><p class="backup-caption" id="backupMode"></p><div class="backup-actions"><button class="btn primary" id="backupJson" type="button">导出备份 JSON</button><button class="btn" id="importChoose" type="button">导入备份</button><input id="backupFile" type="file" accept="application/json,.json" aria-label="选择 JSON 备份文件" hidden></div>
+  <h3>浏览器自动备份</h3><div id="backupSlots"></div><p class="backup-caption">恢复时按每笔单子的内部标识补回缺少的记录。已有单子会保留，空编号或相同编号都可区分。</p>
+  <div id="importPreview" class="import-preview" hidden><strong id="importTitle"></strong><p id="importDetail"></p><div class="backup-actions"><button class="btn primary" id="applyImport" type="button">确认恢复</button><button class="btn" id="cancelImport" type="button">取消恢复</button></div></div>
+  <p id="backupMessage" class="backup-caption" role="status"></p></div></dialog>
+<dialog id="storageHelp" class="backup-box" aria-labelledby="storageHelpTitle"><div class="dialog-title"><h2 id="storageHelpTitle">本机尚未保存</h2><button class="square-btn" type="button" id="dismissStorage" aria-label="返回"><i class="icon cross" aria-hidden="true"></i></button></div>
+  <div class="backup-body"><p id="storageExplanation" role="alert"></p><p class="backup-caption">请用系统 Safari 或 Chrome 打开同一链接，避免使用微信内置浏览器。在新浏览器中打开「备份与恢复」即可导入文件。</p>
+  <div class="backup-actions"><button id="rescueDownload" class="btn primary" type="button">导出备份 JSON</button><button class="btn" id="rescueReturn" type="button">返回</button></div>
+  <details id="rescueCopy"><summary>无法下载？复制备份文本</summary><textarea id="rescueText" readonly aria-label="备份 JSON 文本" rows="4"></textarea><button class="link-btn" id="copyRescue" type="button">复制全部文本</button></details><p id="rescueMessage" role="status"></p></div></dialog>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+"use strict";
+// BEGIN ORDER MODEL
+const baseFields = [
+  ["date","日期"],["fee","客户稿费"],["payment","支付方式"],["country","国家"],["school","学校"],["major","专业"],["words","字数"],
+  ["due","交稿时间"],["code","编号"],["teacher","对接老师"],["review","核对"],["note","备注"]
+];
+const payments = [
+  {name:"deposit",label:"客户定金",flag:"depositStatus",tag:"定金未付",view:"depositDue"},
+  {name:"balance",label:"客户尾款",flag:"balanceStatus",tag:"尾款未付",view:"balanceDue"},
+  {name:"teacherFee",label:"给老师的费用",flag:"teacherStatus",tag:"老师费用未付",view:"teacherDue"}
+];
+const fields = [...baseFields,...payments.flatMap(p=>[[p.name,p.label],[p.flag,p.label+"状态"]]),["progress","订单进度"]];
+const amountNames = ["fee",...payments.map(p=>p.name)];
+const backupFormat = "gaobu-orders";
+function emptyLedger() { return {revision:0,operation:"",orders:[],removed:[]}; }
+function validKey(key) { return typeof key==="string" && /^[A-Za-z0-9:_-]{1,180}$/.test(key); }
+function dayNumber(iso) { return Date.parse(iso+"T00:00:00Z")/86400000; }
+function validDate(value) {
+  if (!value) return true;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const time = Date.parse(value+"T00:00:00Z");
+  return Number.isFinite(time) && new Date(time).toISOString().slice(0,10) === value;
+}
+function validFee(value) { return value==="" || /^(?:\d+(?:\.\d{0,2}0*)?|\.\d{1,2}0*)$/.test(value); }
+function validWords(value) { return value==="" || /^\d+$/.test(value); }
+function centsOf(value) {
+  const [whole,frac=""]=(value||"0").split(".");
+  return BigInt(whole||"0")*100n+BigInt(frac.padEnd(2,"0").slice(0,2));
+}
+function money(cents, group=true) {
+  const absolute=cents<0n?-cents:cents;
+  const whole=absolute/100n;
+  return (cents<0n?"-":"")+(group?whole.toLocaleString("zh-CN"):String(whole))+"."+String(absolute%100n).padStart(2,"0");
+}
+function normalizeRecord(input, legacy=false) {
+  if (!input || typeof input!=="object" || !validKey(input.key)) throw Error("记录的内部标识无效。");
+  if (!Number.isSafeInteger(input.createdAt) || input.createdAt<0) throw Error("记录的创建时间无效。");
+  const result={key:input.key,createdAt:input.createdAt};
+  for (const [name,label] of fields) {
+    let v=input[name];
+    if ((name==="country" || name==="school") && v===undefined) v="";
+    if (legacy && v==null) v=payments.some(p=>p.flag===name)?"未付":name==="progress"?"进行中":"";
+    if (typeof v!=="string") throw Error(label+"字段缺失或格式不正确。");
+    if (amountNames.includes(name)) {
+      if (!validFee(v)) throw Error(label+"须为非负金额，最多两位小数。");
+      if (v) v=money(centsOf(v),false);
+    }
+    if (name==="words") {
+      if (!validWords(v)) throw Error("字数须为非负整数。");
+      if (v) v=BigInt(v).toString();
+    }
+    if ((name==="due" || name==="date") && !validDate(v)) throw Error(label+"日期无效。");
+    if (payments.some(p=>p.flag===name) && v!=="已付" && v!=="未付") throw Error(label+"须填写已付或未付。");
+    if (name==="progress" && !["进行中","已完成"].includes(v)) throw Error("订单进度无效。");
+    result[name]=v;
+  }
+  return result;
+}
+function checkedList(list,legacy=false) {
+  if (!Array.isArray(list)) throw Error("备份缺少订单列表。");
+  const seen=new Set();
+  return list.map((item,i)=>{
+    try {
+      const record=normalizeRecord(item,legacy);
+      if (seen.has(record.key)) throw Error("内部标识重复。");
+      seen.add(record.key);
+      return record;
+    } catch (err) { throw Error("第 "+(i+1)+" 笔："+err.message); }
+  });
+}
+function validState(state) {
+  if (!state || !Number.isSafeInteger(state.revision) || state.revision<0 || !Array.isArray(state.removed) || !state.removed.every(validKey)) throw Error("存储记录的版本或删除记录无效。");
+  const orders=checkedList(state.orders);
+  return {revision:state.revision,operation:String(state.operation||""),orders,removed:state.removed};
+}
+function sameRecord(a,b) { return JSON.stringify(a)===JSON.stringify(b); }
+function changeSet(state, cmd) {
+  const current=new Map(state.orders.map(r=>[r.key,r])), removed=new Set(state.removed);
+  const writes=[];
+  if (cmd.kind==="remove") {
+    if (!validKey(cmd.key)) throw Error("删除标识无效。");
+    if (current.delete(cmd.key)) { removed.add(cmd.key); writes.push({key:cmd.key,body:null}); }
+  } else {
+    if (!["put","import","legacy"].includes(cmd.kind)) throw Error("操作无效。");
+    const entries=checkedList(cmd.records);
+    if (cmd.kind==="put" && entries.length!==1) throw Error("一次只能编辑一笔单子。");
+    for (const record of entries) {
+      if (cmd.kind!=="put" && current.has(record.key)) continue;
+      if (cmd.kind==="legacy" && removed.has(record.key)) continue;
+      if (sameRecord(current.get(record.key),record)) continue;
+      current.set(record.key,record);
+      removed.delete(record.key);
+      writes.push({key:record.key,body:JSON.stringify(record)});
+    }
+  }
+  return {writes,state:writes.length?{revision:state.revision+1,operation:cmd.op,orders:[...current.values()],removed:[...removed]}:state};
+}
+// END ORDER MODEL
+const $ = id => document.getElementById(id);
+const form=$("orderForm"), editor=$("editor"), confirmBox=$("confirmDelete"), backupBox=$("backups");
+const sourceHead=[...document.head.querySelectorAll('meta[charset],meta[name="viewport"],meta[name="theme-color"],meta[name="description"],link[rel="icon"],title,#compatScript,#appStyle')];
+const sourceBody=[...document.querySelectorAll("body > header.topbar, body > main.shell, body > dialog, body > #toast"),document.currentScript];
+const sourceHtml=new Blob(['\x3c!doctype html>\n\x3chtml lang="zh-CN">\n\x3chead>\n',sourceHead.map(n=>n.outerHTML).join("\n"),"\n\x3c/head>\n\x3cbody>\n",sourceBody.map(n=>n.outerHTML).join("\n"),"\n\x3c/body>\n\x3c/html>\n"],{type:"text/html;charset=utf-8"});
+const hosted=location.protocol!=="file:" && document.documentElement.dataset.storage==="account";
+const oldPrefix="gaobu:orders:v1:", searchFields=["code","teacher","country","school","major","note"];
+let scope=hosted?"":"standalone", state=emptyLedger(), orders=new Map();
+let ready=false, writing=false, editing=null, draftKey="", draftTime=0, activeFilter="all";
+let toastTimer,dayTimer,dbPromise,queue=Promise.resolve(), pendingImport=null, refreshedAt=0;
+let storageIssue=false,usingFallback=false;
+let backupWarning="",legacyWarning="",syncWarning="", scopedChannel;
+const slots=["primary","recent","previous"];
+function localDate(now=new Date()) {
+  return [String(now.getFullYear()).padStart(4,"0"),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");
+}
+function newKey() {
+  return globalThis.crypto?.randomUUID?.() || Date.now().toString(36)+"-"+Math.random().toString(36).slice(2)+"-"+Math.random().toString(36).slice(2);
+}
+function runInOrder(work) { const job=queue.then(work);queue=job.catch(()=>{});return job; }
+function showStorage() {
+  const message=[syncWarning,backupWarning,legacyWarning].filter(Boolean).join(" ");
+  $("noticeBackup").hidden=!(storageIssue||backupWarning);
+  $("noticeText").textContent=message;$("notice").hidden=!message;
+  $("storageStatus").classList.toggle("warn",Boolean(message));
+  $("storageStatus").textContent=storageIssue?"本机存储受限":!ready?(syncWarning?"读取受阻":"正在读取记录"):hosted?"账号数据库":"本机独立账本";
+}
+function setState(next) {
+  state=next; orders=new Map(next.orders.map(o=>[o.key,o]));ready=true;refreshedAt=Date.now();render();showStorage();
+}
+function dbConnection() {
+  if (!dbPromise) dbPromise=new Promise((resolve,reject)=>{
+    const request=indexedDB.open("gaobu-ledger-v2",1);
+    let expired=false;
+    const timer=setTimeout(()=>{expired=true;reject(Error("打开本机数据库超时。"));},3000);
+    request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains("snapshots")) request.result.createObjectStore("snapshots");};
+    request.onerror=()=>{clearTimeout(timer);reject(request.error||Error("无法打开本机数据库。"));};
+    request.onblocked=()=>{expired=true;clearTimeout(timer);reject(Error("本机数据库正被其他窗口占用。"));};
+    request.onsuccess=()=>{clearTimeout(timer);const db=request.result;if(expired){db.close();return;}db.onversionchange=()=>{db.close();dbPromise=null;};resolve(db);};
+  }).catch(err=>{dbPromise=null;throw err;});
+  return dbPromise;
+}
+async function slotTransaction(owner,write,job) {
+  const db=await dbConnection();
+  return new Promise((resolve,reject)=>{
+    let tx;
+    try { tx=db.transaction("snapshots",write?"readwrite":"readonly",write?{durability:"strict"}:undefined); }
+    catch { tx=db.transaction("snapshots",write?"readwrite":"readonly"); }
+    const store=tx.objectStore("snapshots"), results={};let count=0,value,error;
+    const timer=setTimeout(()=>{try{tx.abort();}catch{}reject(Error("本机存储没有及时响应。"));},14000);
+    tx.oncomplete=()=>{clearTimeout(timer);resolve(value);};
+    tx.onabort=()=>{clearTimeout(timer);reject(error||tx.error||Error("本机数据库事务未完成。"));};
+    tx.onerror=()=>{};
+    for (const name of slots) {
+      const request=store.get(owner+"|"+name);
+      request.onsuccess=()=>{
+        results[name]=request.result;
+        if (++count===slots.length) {
+          try {value=job(results,(key,obj)=>store.put(obj,owner+"|"+key));}
+          catch(e){if(!(e instanceof DOMException))e.gaobuData=true;error=e;tx.abort();}
+        }
+      };
+    }
+  });
+}
+function mirrorKey(owner){return "gaobu:backup:v2:"+owner;}
+function readMirror(owner) {
+  try {
+    const raw=localStorage.getItem(mirrorKey(owner));
+    if (raw===null) return null;
+    try {return JSON.parse(raw);} catch {return {corrupt:true};}
+  } catch {return null;}
+}
+function validSnapshot(s) {
+  if (!s || !Number.isFinite(s.at)) return null;
+  try {return {at:s.at,state:validState(s.state)};} catch {return null;}
+}
+function bestSnapshot(items) {
+  return items.map(validSnapshot).filter(Boolean).sort((a,b)=>b.state.revision-a.state.revision || b.at-a.at)[0]||null;
+}
+function offlineState(data) {
+  const items=[data.primary,data.recent,data.previous,readMirror(scope)], best=bestSnapshot(items);
+  if (!best && items.some(x=>x!=null)) throw Error("本机数据无法读取，原始副本已保留。可通过备份与恢复导入 JSON。");
+  return best?.state || emptyLedger();
+}
+function snapshotWrites(owner,data,put,next) {
+  const best=bestSnapshot([data.primary,data.recent,readMirror(owner)]);
+  if (best && best.state.revision>next.revision) return best;
+  const current={at:Date.now(),state:next};
+  if (best && best.state.revision===next.revision && best.state.operation===next.operation && data.primary && data.recent) return best;
+  if (best && (next.revision!==best.state.revision || next.operation!==best.state.operation)) put("previous",best);
+  put("primary",current);put("recent",current);return current;
+}
+function mirrorSnapshot(owner,snap) {
+  const previous=validSnapshot(readMirror(owner));
+  if (!previous || previous.state.revision<snap.state.revision || (previous.state.revision===snap.state.revision && previous.state.operation!==snap.state.operation)) localStorage.setItem(mirrorKey(owner),JSON.stringify(snap));
+}
+async function rememberAccount(next) {
+  const snap={at:Date.now(),state:next};
+  let durable=false, mirror=false;
+  try {await slotTransaction(scope,true,(s,put)=>snapshotWrites(scope,s,put,next));durable=true;} catch {}
+  try {mirrorSnapshot(scope,snap);mirror=true;} catch {}
+  backupWarning=durable||mirror?"":"账号已读取或保存，但浏览器无法写入自动备份。请导出 JSON 留存。";
+}
+async function api(cmd) {
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),35000);
+  let response;
+  try {
+    response=await fetch("/api/ledger",{method:cmd?"POST":"GET",credentials:"same-origin",cache:"no-store",signal:controller.signal,
+      headers:cmd?{"Content-Type":"application/json","X-Gaobu-Write":"1"}:{Accept:"application/json"},body:cmd?JSON.stringify(cmd):undefined});
+    if (!response.headers.get("Content-Type")?.includes("application/json")) throw Error("登录状态或网络已变化，请从私人入口重新登录后读取。");
+    const body=await response.json();
+    if (!response.ok) {const e=Error(body.error||"账号请求未完成。");e.status=response.status;throw e;}
+    if (typeof body.scope!=="string" || !body.scope.startsWith("account-")) throw Error("账号信息缺失。");
+    if (scope && scope!==body.scope) throw Error("登录账号已变化，请重新打开本页。");
+    scope=body.scope;
+    return validState(body.state);
+  } catch(e) {
+    if (e.name==="AbortError" || e instanceof TypeError) throw Error("暂时连接不到账号数据库。请恢复网络后重试，网页会使用同一笔单子的内部标识。");
+    throw e;
+  } finally {clearTimeout(timer);}
+}
+function checkEditorBase(current,cmd,original) {
+  if (!["put","remove"].includes(cmd.kind)) return;
+  const key=cmd.kind==="put"?cmd.records[0].key:cmd.key;
+  const live=current.orders.find(r=>r.key===key);
+  if (cmd.kind==="remove" && !live) return;
+  if (cmd.kind==="put" && sameRecord(live,cmd.records[0])) return;
+  if (!sameRecord(live,original||undefined) || (!original && current.removed.includes(key))) {const error=Error("这笔单子已在其他窗口更改或删除。请保留草稿并重新打开最新记录。");error.gaobuData=true;throw error;}
+}
+// 调用方串行化页面内的工作，D1 版本比对及 IndexedDB 事务负责其他窗口。
+async function commit(cmd,original) {
+  cmd.op=newKey();
+  if (hosted) {
+    let current=state;
+    for (let attempt=0;attempt<3;attempt++) {
+      checkEditorBase(current,cmd,original);
+      try {
+        const saved=await api({...cmd,base:current.revision});
+        await rememberAccount(saved);syncWarning="";setState(saved);signalChange();return;
+      } catch(e) {
+        if (e.status!==409 || attempt===2) throw e;
+        current=await api();setState(current);
+      }
+    }
+  } else {
+    await commitLocal(cmd,original);
+  }
+}
+function signalChange() {try{scopedChannel?.postMessage(scope);}catch{}}
+function legacyRows() {
+  const records=[];let bad=0;
+  try {
+    for (let i=0;i<localStorage.length;i++) {
+      const key=localStorage.key(i);
+      if (!key?.startsWith(oldPrefix)) continue;
+      try {
+        const raw=JSON.parse(localStorage.getItem(key));
+        records.push(normalizeRecord({...raw,key,createdAt:Number(raw.createdAt)||0},true));
+      } catch {bad++;}
+    }
+    legacyWarning=bad?"有 "+bad+" 笔旧记录格式异常，原始数据已保留。":"";
+  } catch {legacyWarning="浏览器暂不允许读取旧版本机数据。";}
+  return records;
+}
+// When IndexedDB is blocked, each browser-local change gets its own key.
+// Two tabs can add different orders without replacing each other's copies.
+function fallbackKeys(owner) {
+  const root="gaobu:journal:v3:"+owner;
+  return {base:root+":base",entry:root+":op:"};
+}
+function readFallback(owner) {
+  const keys=fallbackKeys(owner),raw=localStorage.getItem(keys.base);
+  if(raw===null) return null;
+  const base=validSnapshot(JSON.parse(raw));
+  if(!base) throw Error("本机备用账本格式不正确。");
+  const changes=[];
+  for(let i=0;i<localStorage.length;i++){
+    const key=localStorage.key(i);
+    if(!key||!key.startsWith(keys.entry))continue;
+    const body=localStorage.getItem(key);
+    if(body!==null)changes.push(JSON.parse(body));
+  }
+  changes.sort((a,b)=>a.height-b.height||a.cmd.op.localeCompare(b.cmd.op));
+  let recent=base,previous=null;
+  for(const event of changes){
+    const next=changeSet(recent.state,event.cmd).state;
+    if(next!==recent.state){previous=recent;recent={at:event.at,state:next};}
+  }
+  return {primary:recent,recent,previous};
+}
+function startFallback(owner,seed) {
+  const keys=fallbackKeys(owner);
+  if(localStorage.getItem(keys.base)===null){
+    const snap=bestSnapshot([{at:Date.now(),state:seed},readMirror(owner)]);
+    if(!snap)throw Error("无法读取可用的本机备份。");
+    const body=JSON.stringify(snap);
+    localStorage.setItem(keys.base,body);
+    if(localStorage.getItem(keys.base)!==body)throw Error("浏览器没有保留本机写入。");
+  }
+  return readFallback(owner);
+}
+async function fallbackWrite(cmd,original) {
+  const write=()=>{
+    const current=startFallback(scope,state).recent.state;
+    checkEditorBase(current,cmd,original);
+    const change=changeSet(current,cmd);
+    if(!change.writes.length)return {at:Date.now(),state:current};
+    const key=fallbackKeys(scope).entry+cmd.op;
+    const body=JSON.stringify({height:current.revision+1,at:Date.now(),cmd});
+    localStorage.setItem(key,body);
+    if(localStorage.getItem(key)!==body)throw Error("写入后未能读回记录。");
+    return readFallback(scope).recent;
+  };
+  if(navigator.locks?.request)return navigator.locks.request("gaobu:local:"+scope,write);
+  return write();
+}
+function storageFailure() {
+  const err=Error("浏览器未能写入本机存储，可能已禁用存储或空间不足。");
+  err.storageFailure=true;return err;
+}
+async function commitLocal(cmd,original) {
+  let journal=null;
+  try{journal=readFallback(scope);}catch{}
+  let result;
+  if(!journal && !usingFallback) {
+    try {
+      result=await slotTransaction(scope,true,(data,put)=>{
+        let current;
+        try{current=offlineState(data);}catch(err){
+          if(cmd.kind!=="import")throw err;
+          put("damaged-"+Date.now(),{...data,mirror:readMirror(scope)});current=emptyLedger();
+        }
+        checkEditorBase(current,cmd,original);
+        return snapshotWrites(scope,data,put,changeSet(current,cmd).state);
+      });
+    }catch(err){if(err.gaobuData)throw err;}
+  }
+  if(!result){
+    try {result=await fallbackWrite(cmd,original);usingFallback=true;}
+    catch(err){if(err.gaobuData)throw err;throw storageFailure();}
+  }
+  try{mirrorSnapshot(scope,result);}catch{}
+  storageIssue=false;backupWarning="";syncWarning="";setState(result.state);signalChange();
+}
+async function readLocal() {
+  let journal;
+  try{journal=readFallback(scope);}catch(error){
+    // A damaged fallback must remain intact. A storage policy may still allow IndexedDB.
+    if(error.name!=="SecurityError" && error.name!=="InvalidStateError"){error.gaobuData=true;throw error;}
+  }
+  if(journal){usingFallback=true;storageIssue=false;return journal.recent.state;}
+  try{
+    const result=await slotTransaction(scope,false,data=>offlineState(data));usingFallback=false;storageIssue=false;return result;
+  }catch(error){
+    if(error.gaobuData)throw error;
+    const mirror=validSnapshot(readMirror(scope));
+    try{
+      const base=startFallback(scope,mirror?.state||state);
+      usingFallback=true;storageIssue=false;return base.recent.state;
+    }catch{
+      usingFallback=false;storageIssue=true;
+      if(mirror){backupWarning="当前仅能读取已有备份。请导出 JSON 并使用系统 Safari 或 Chrome。";return mirror.state;}
+      throw storageFailure();
+    }
+  }
+}
+function rescueRecords(draft) {
+  const map=new Map(orders);
+  if(draft)map.set(draft.key,draft);
+  return [...map.values()];
+}
+function showRescue(draft=null) {
+  const list=rescueRecords(draft);
+  $("storageExplanation").textContent=(draft?"当前草稿已保留在表单中。":"当前浏览器无法可靠写入记录。")+"可导出 "+list.length+" 笔"+(draft?"（含本次填写）":"可读取的记录")+"。";
+  $("rescueText").value=JSON.stringify(backupDocument(list),null,2);$("rescueMessage").textContent="";$("rescueCopy").open=false;
+  const box=$("storageHelp");if(!box.hasAttribute("open"))openDialog(box);
+}
+function exportRescue() {
+  try{downloadFile(new Blob([$("rescueText").value],{type:"application/json;charset=utf-8"}),"稿簿-抢救备份-"+localDate()+".json");
+    $("rescueMessage").textContent="已生成备份。如果没有出现下载，请展开「复制备份文本」。";
+  }catch{$("rescueCopy").open=true;$("rescueMessage").textContent="请复制下方 JSON 文本，另存为 .json 文件。";}
+}
+$("noticeBackup").addEventListener("click",()=>showRescue());
+$("rescueDownload").addEventListener("click",exportRescue);
+for(const id of ["rescueReturn","dismissStorage"])$(id).addEventListener("click",()=>closeDialog($("storageHelp")));
+$("copyRescue").addEventListener("click",async()=>{
+  const box=$("rescueText");
+  try{await navigator.clipboard.writeText(box.value);$("rescueMessage").textContent="已复制备份文本。";}
+  catch{box.focus();box.select();$("rescueMessage").textContent="备份文本已选中，请长按并复制。";}
+});
+
+let checkedLegacy=false;
+async function readSource() {
+  let next;
+  if (hosted) {next=await api();await rememberAccount(next);}
+  else {
+    backupWarning="";next=await readLocal();
+  }
+  syncWarning="";setState(next);
+  if (!checkedLegacy) {
+    const known=new Set([...next.orders.map(r=>r.key),...next.removed]);
+    const missing=legacyRows().filter(r=>!known.has(r.key));
+    if (missing.length) {await commit({kind:"legacy",records:missing});toast("已找回 "+missing.length+" 笔旧版单子");}
+    checkedLegacy=true;showStorage();
+  }
+}
+function refresh() {
+  return runInOrder(async()=>{
+    try {await readSource();} catch(e) {
+      syncWarning=e.storageFailure?"浏览器限制了本机存储或空间不足。可先填写并导出备份，请用系统 Safari 或 Chrome 打开，避免使用微信内置浏览器。":e.message||"记录读取失败，请重试。";
+      showStorage();render();
+    }
+  });
+}
+try {scopedChannel=new BroadcastChannel("gaobu-orders-v2");scopedChannel.onmessage=e=>{if(e.data===scope && !document.hidden) refresh();};} catch {}
+
+function compareOrders(a, b) {
+  const [field, direction] = $("sort").value.split("-");
+  if (!a[field] || !b[field]) {
+    if (a[field] !== b[field]) return a[field] ? -1 : 1;
+  } else if (a[field] !== b[field]) {
+    return (a[field] < b[field] ? -1 : 1) * (direction === "asc" ? 1 : -1);
+  }
+  return b.createdAt - a.createdAt || a.key.localeCompare(b.key);
+}
+const filterNames={"all":"全部单子","active":"进行中","today":"今日到期","soon":"3 天内到期","late":"已逾期","balanceDue":"尾款未付","depositDue":"定金未付","teacherDue":"老师费用未付","unchecked":"未核对","finished":"已完成","fees":"客户稿费合计","costs":"给老师费用合计","profit":"利润合计"};
+function daysUntil(iso,n) {return iso?dayNumber(iso)-n:NaN;}
+function includesView(r,filter,day) {
+  const days=daysUntil(r.due,day),active=r.progress==="进行中";
+  switch(filter) {
+    case "active":return active;
+    case "finished":return !active;
+    case "today":return active&&days===0;
+    case "soon":return active&&days>=0&&days<=3;
+    case "late":return active&&days<0;
+    case "unchecked":return !r.review.trim();
+    case "fees":return r.fee!=="";
+    case "costs":return r.teacherFee!=="";
+    case "profit":return r.fee!==""||r.teacherFee!=="";
+    default: {const p=payments.find(p=>p.view===filter);return !p||r[p.flag]==="未付";}
+  }
+}
+function statsFor(list,day) {
+  const result={all:list.length,active:0,today:0,soon:0,late:0,unchecked:0,fees:0n,costs:0n,profit:0n};
+  for (const p of payments) {result[p.view]=0;result[p.view+"Amount"]=0n;}
+  for (const r of list) {
+    for (const k of ["active","today","soon","late","unchecked"]) if (includesView(r,k,day)) result[k]++;
+    result.fees+=centsOf(r.fee);result.costs+=centsOf(r.teacherFee);
+    for (const p of payments) if (includesView(r,p.view,day)) {result[p.view]++;result[p.view+"Amount"]+=centsOf(r[p.name]);}
+  }
+  result.profit=result.fees-result.costs;return result;
+}
+function amountHint(r) {
+  if (r.fee==="") return "";
+  if (![r.fee,r.deposit,r.balance].every(validFee)) return "";
+  const sum=centsOf(r.deposit)+centsOf(r.balance),diff=sum-centsOf(r.fee);
+  if (diff===0n) return "";
+  return "定金＋尾款为 "+money(sum)+"，比客户稿费"+(diff>0n?"多 ":"少 ")+money(diff<0n?-diff:diff)+"。可按当前金额保存。";
+}
+function updateHint() {
+  const note=amountHint({fee:form.elements.fee.value,deposit:form.elements.deposit.value,balance:form.elements.balance.value});
+  $("amountCheck").textContent=note;$("amountCheck").hidden=!note;
+}
+function toast(message) {
+  clearTimeout(toastTimer);$("toast").textContent=message;$("toast").hidden=false;
+  toastTimer=setTimeout(()=>{$("toast").hidden=true;},3600);
+}
+function formError(message="") {
+  $("formError").textContent=message;$("formError").hidden=!message;
+
+}
+function span(className,value) {const el=document.createElement("span");el.className=className;el.textContent=value;return el;}
+const expandedOrders=new Set();
+const detailGroups=[
+  ["基本信息",["code","date","country","school","major","words"]],
+  ["费用",["fee","deposit","balance","payment"]],
+  ["对接与交付",["teacher","teacherFee","due","review","note","progress"]]
+];
+const fieldLabels=Object.fromEntries(fields);
+function dueNote(order,day) {
+  if (!order.due || order.progress!=="进行中") return null;
+  const days=daysUntil(order.due,day);
+  if (days<0) return span("pill late","逾期 "+(-days)+" 天");
+  if (days<=3) return span("pill near",["今天交稿","明天交稿","2 天后","3 天后"][days]);
+  return null;
+}
+function orderDetails(order) {
+  const container=document.createElement("div");container.className="order-meta";container.id="detail-"+order.key;
+  for (const [title,names] of detailGroups) {
+    const section=document.createElement("section");section.className="order-group";
+    const heading=document.createElement("h3");heading.textContent=title;
+    const list=document.createElement("dl");list.className="order-values";
+    for (const name of names) {
+      const pair=document.createElement("div"),label=document.createElement("dt"),value=document.createElement("dd");
+      label.textContent=fieldLabels[name];
+      const text=order[name]; const part=payments.find(p=>p.name===name);
+      if (amountNames.includes(name)) {
+        value.className="money-cell";value.textContent=text===""?"—":money(centsOf(text));
+        if (part) value.append(span("pay-badge "+(order[part.flag]==="已付"?"paid":name),order[part.flag]));
+      } else if(name==="review" && !text.trim()) value.append(span("pill unseen","未核对"));
+      else value.textContent=name==="words" && text?BigInt(text).toLocaleString("zh-CN"):text||"—";
+      if(name==="note") pair.className="detail-note";
+      pair.append(label,value);list.append(pair);
+    }
+    section.append(heading,list);container.append(section);
+  }
+  return container;
+}
+function makeRow(order,day) {
+  const card=document.createElement("article");card.className="order-item";card.dataset.key=order.key;
+  const head=document.createElement("div");head.className="order-overview";
+  const main=document.createElement("div");main.className="order-main";
+  const title=document.createElement("button");title.type="button";title.className="edit-summary";
+  if(order.code) title.append(span("order-code",order.code));
+  title.append(document.createTextNode(order.major||order.school||"稿件订单"));main.append(title);
+  const context=[order.country,order.school,order.teacher].filter(Boolean).join(" · ");
+  if(context) main.append(span("order-context",context));
+  const finance=document.createElement("div");finance.className="order-finance";finance.append(span("summary-caption","客户稿费"),span("summary-amount",order.fee===""?"—":money(centsOf(order.fee))));
+  const badges=span("flag-list","");
+  for (const p of payments) if(order[p.flag]==="未付") badges.append(span("pay-badge "+p.name,p.tag));
+  finance.append(badges);
+  if(amountHint(order)) {const warning=span("amount-diff","分项与总价有差额");warning.title=amountHint(order);finance.append(warning);}
+  const due=document.createElement("div");due.className="order-deadline";due.append(span("summary-caption","交稿时间"),span("date-value num",order.due||"—"));
+  const badge=dueNote(order,day);if(badge) due.append(badge);
+  if(order.progress==="已完成") due.append(span("pill unseen","已完成"));
+  const actions=document.createElement("div");actions.className="list-actions";
+  const details=document.createElement("button");details.type="button";details.className="detail-toggle";
+  details.setAttribute("aria-controls","detail-"+order.key);
+  const edit=document.createElement("button");edit.type="button";edit.className="link-btn";edit.textContent="编辑";
+  const displayDetails=(open)=>{
+    details.textContent=open?"收起明细":"查看明细";details.setAttribute("aria-expanded",String(open));
+    const existing=card.querySelector(".order-meta");
+    if(open&&!existing) card.append(orderDetails(order));else if(!open&&existing) existing.remove();
+  };
+  details.addEventListener("click",e=>{
+    e.stopPropagation();
+    if(expandedOrders.has(order.key)) expandedOrders.delete(order.key);else expandedOrders.add(order.key);
+    displayDetails(expandedOrders.has(order.key));
+  });
+  actions.append(details,edit);head.append(main,finance,due,actions);card.append(head);
+  displayDetails(expandedOrders.has(order.key));return card;
+}
+
+function render() {
+  const now=new Date(),iso=localDate(now),day=dayNumber(iso);
+  $("today").dateTime=iso;$("today").textContent=now.getFullYear()+"年"+(now.getMonth()+1)+"月"+now.getDate()+"日 · 星期"+"日一二三四五六"[now.getDay()];
+  const all=[...orders.values()],stats=statsFor(all,day);
+  for(const target of document.querySelectorAll("[data-stat]")) {
+    const value=stats[target.dataset.stat];
+    target.textContent=ready?(typeof value==="bigint"?money(value):value.toLocaleString("zh-CN")):"—";
+  }
+  const q=$("search").value.trim().toLocaleLowerCase();
+  const visible=all.filter(r=>includesView(r,activeFilter,day)&&(!q||searchFields.some(k=>r[k].toLocaleLowerCase().includes(q)))).sort(compareOrders);
+  const fragment=document.createDocumentFragment();for(const r of visible) fragment.append(makeRow(r,day));$("rows").replaceChildren(fragment);
+  $("resultCount").textContent=ready?visible.length:"—";$("filterSelect").value=activeFilter;
+  $("tableHint").textContent=(activeFilter!=="all"||q?filterNames[activeFilter]+" · 显示 "+visible.length+" / "+all.length+" 单 · ":"")+"点击单子可编辑";
+  $("empty").hidden=visible.length>0;
+  if(!visible.length) {
+    $("emptyTitle").textContent=!ready?(syncWarning?"暂时无法读取订单":"正在读取订单"):all.length?"没有符合条件的单子":"还没有单子";
+    $("emptyText").textContent=!ready?"读取完成后可查看和编辑。":all.length?"可以更换关键词，或查看全部单子。":"从这里开始记录已谈好的稿件订单。";
+    $("emptyAction").textContent=all.length?"清除搜索和筛选":"新增第一笔单子";$("emptyAction").hidden=!ready;
+  }
+  for(const button of document.querySelectorAll("[data-filter],[data-view]")) button.setAttribute("aria-pressed",String((button.dataset.filter||button.dataset.view)===activeFilter));
+  const [sortField,dir]=$("sort").value.split("-");
+  for(const th of document.querySelectorAll("[data-sort-head]")) th.setAttribute("aria-sort",th.dataset.sortHead===sortField?(dir==="asc"?"ascending":"descending"):"none");
+  $("add").disabled=writing||(!ready&&(hosted||!storageIssue));$("exportToggle").disabled=!ready;
+  if(!ready&&storageIssue) {$("emptyTitle").textContent="本机存储受限";$("emptyText").textContent="可先填写单子并导出草稿备份。";$("emptyAction").hidden=false;}
+
+}
+function scheduleMidnight() {
+  clearTimeout(dayTimer);const next=new Date();next.setHours(24,0,0,200);
+  dayTimer=setTimeout(()=>{render();scheduleMidnight();},Math.max(100,next-Date.now()));
+}
+function showView(filter,clearSearch=false,scroll=false) {
+  activeFilter=filter;if(clearSearch) $("search").value="";render();
+  if(scroll) $("tableTitle").scrollIntoView({behavior:"instant",block:"start"});
+}
+function setExportMenu(open,giveFocus=false) {
+  $("exportMenu").hidden=!open;$("exportToggle").setAttribute("aria-expanded",String(open));
+  if(giveFocus) (open?$("exportXlsx"):$("exportToggle")).focus();
+}
+const schoolSeeds={
+  "中国":["北京大学","清华大学","复旦大学","上海交通大学","浙江大学"],
+  "新加坡":["新加坡国立大学","南洋理工大学","新加坡管理大学","詹姆斯库克大学新加坡校区"],
+  "英国":["伦敦大学学院","曼彻斯特大学","爱丁堡大学"],
+  "美国":["纽约大学","哥伦比亚大学","加州大学伯克利分校"],
+  "澳大利亚":["墨尔本大学","悉尼大学","莫纳什大学"],
+  "加拿大":["多伦多大学","英属哥伦比亚大学","麦吉尔大学"],
+  "新西兰":["奥克兰大学","奥塔哥大学"]
+};
+const schoolInput=$("schoolInput"),schoolList=$("schoolOptions");
+let schoolIndex=-1;
+function countryValue() {return form.elements.country.value==="其他"?form.elements.countryOther.value.trim():form.elements.country.value;}
+function updateCountry() {
+  const other=form.elements.country.value==="其他";
+  $("customCountry").hidden=!other;form.elements.countryOther.required=other;
+}
+function rememberedSchools() {
+  try {const arr=JSON.parse(localStorage.getItem("gaobu:schools:"+scope)||"[]");return Array.isArray(arr)?arr.filter(x=>typeof x==="string"):[];}catch{return [];}
+}
+function rememberSchool(name) {
+  if(!name||!scope)return;
+  try{localStorage.setItem("gaobu:schools:"+scope,JSON.stringify([name,...rememberedSchools().filter(x=>x!==name)].slice(0,240)));}catch{}
+}
+function hideSchools() {
+  schoolList.hidden=true;schoolIndex=-1;schoolInput.setAttribute("aria-expanded","false");
+  schoolInput.removeAttribute("aria-activedescendant");$("toggleSchools").setAttribute("aria-expanded","false");
+}
+function chooseSchool(name) {schoolInput.value=name;schoolInput.focus();hideSchools();}
+function showSchools(all=false) {
+  const country=countryValue(),needle=all?"":schoolInput.value.trim().toLocaleLowerCase();
+  const records=[...orders.values()].sort((a,b)=>b.createdAt-a.createdAt);
+  const choices=[...new Set([...records.filter(r=>r.country===country).map(r=>r.school),...rememberedSchools(),...(schoolSeeds[country]||[]),...records.map(r=>r.school),...Object.values(schoolSeeds).flat()])].filter(n=>n&&(!needle||n.toLocaleLowerCase().includes(needle))).slice(0,40);
+  schoolList.replaceChildren();schoolIndex=-1;schoolInput.removeAttribute("aria-activedescendant");
+  if(!choices.length){hideSchools();return;}
+  for(const [i,name] of choices.entries()){
+    const option=document.createElement("button");option.type="button";option.id="school-option-"+i;option.tabIndex=-1;
+    option.setAttribute("role","option");option.setAttribute("aria-selected","false");option.textContent=name;
+    option.addEventListener("mousedown",e=>e.preventDefault());option.addEventListener("click",()=>chooseSchool(name));schoolList.append(option);
+  }
+  schoolList.hidden=false;schoolInput.setAttribute("aria-expanded","true");$("toggleSchools").setAttribute("aria-expanded","true");
+}
+schoolInput.addEventListener("input",()=>showSchools());
+$("toggleSchools").addEventListener("click",()=>{if(!schoolList.hidden){hideSchools();return;}schoolInput.focus();showSchools(true);});
+schoolInput.addEventListener("keydown",e=>{
+  if(e.isComposing)return;
+  if(e.key==="Escape"&&!schoolList.hidden){e.preventDefault();e.stopPropagation();hideSchools();return;}
+  if(e.key==="Enter"&&!schoolList.hidden&&schoolIndex>=0){e.preventDefault();chooseSchool(schoolList.children[schoolIndex].textContent);return;}
+  if(e.key!=="ArrowDown"&&e.key!=="ArrowUp")return;
+  e.preventDefault();if(schoolList.hidden)showSchools(true);const n=schoolList.children.length;if(!n)return;
+  schoolIndex=e.key==="ArrowDown"?(schoolIndex+1)%n:(schoolIndex<=0?n-1:schoolIndex-1);
+  Array.from(schoolList.children).forEach((o,i)=>o.setAttribute("aria-selected",String(i===schoolIndex)));
+  const option=schoolList.children[schoolIndex];schoolInput.setAttribute("aria-activedescendant",option.id);option.scrollIntoView({block:"nearest"});
+});
+document.addEventListener("click",e=>{if(!e.target.closest(".school-field")) hideSchools();});
+form.addEventListener("focusout",e=>{if(e.relatedTarget && !e.relatedTarget.closest(".school-field")) hideSchools();});
+form.elements.country.addEventListener("change",()=>{updateCountry();hideSchools();if(!$("customCountry").hidden)form.elements.countryOther.focus();});
+function sizeEditor() {
+  if(!editor.open || !window.matchMedia("(max-width:720px)").matches) return;
+  const vv=window.visualViewport;
+  editor.style.setProperty("--edit-height",Math.round(vv?vv.height:window.innerHeight)+"px");
+  editor.style.setProperty("--edit-top",Math.round(vv?vv.offsetTop:0)+"px");
+}
+window.addEventListener("resize",sizeEditor);
+if(window.visualViewport){visualViewport.addEventListener("resize",sizeEditor);visualViewport.addEventListener("scroll",sizeEditor);}
+function openDialog(d) {
+  if(typeof d.showModal==="function") d.showModal();
+  else {d.setAttribute("data-fallback","");d.setAttribute("open","");d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");}
+}
+function closeDialog(d) {if(typeof d.close==="function") d.close();else d.removeAttribute("open");}
+function openEditor(order) {
+  if((!ready&&(hosted||!storageIssue))||writing)return;
+  setExportMenu(false);form.reset();hideSchools();formError();editing=order||null;
+  for(const el of form.querySelectorAll("[aria-invalid]"))el.removeAttribute("aria-invalid");
+  draftKey=order?.key||newKey();draftTime=order?.createdAt??Date.now();
+  for(const [name] of fields) {
+    const el=form.elements.namedItem(name);
+    if(name==="country"){
+      const value=order?.country||"",known=[...el.options].some(o=>o.value===value&&value!=="其他");
+      el.value=known?value:"其他";form.elements.countryOther.value=known?"":value;continue;
+    }
+    if(order)el.value=order[name];else if(name==="date")el.value=localDate();else if(el.tagName!=="SELECT")el.value="";
+  }
+  updateCountry();updateHint();$("editorTitle").textContent=order?"编辑单子":"新增单子";$("deleteOrder").hidden=!order;
+  $("saveOrder").textContent=order?"保存修改":"保存单子";openDialog(editor);sizeEditor();
+  editor.querySelector(".form-scroll").scrollTop=0;$("editorTitle").focus({preventScroll:true});
+}
+function takeValues() {
+  const input={key:draftKey,createdAt:draftTime};
+  for(const [name] of fields) {
+    const element=form.elements.namedItem(name);
+    input[name]=name==="country"?countryValue():name==="school"?element.value.trim():element.value;
+  }
+  return normalizeRecord(input);
+}
+function validateEditor() {
+  for (const el of form.querySelectorAll("[aria-invalid]"))el.removeAttribute("aria-invalid");
+  function invalid(el,msg) {
+    el.setAttribute("aria-invalid","true");el.setAttribute("aria-describedby","formError");
+    formError(msg);el.focus({preventScroll:true});el.scrollIntoView({block:"center"});return false;
+  }
+  for(const el of form.elements){
+    const v=el.value, name=el.name;
+    if(name==="countryOther" && !el.closest("[hidden]") && !v.trim())return invalid(el,"国家选了「其他」，请填写国家名称。");
+    if(name==="date"&&!v) return invalid(el,"请填写有效的订单日期。");
+    if((name==="date"||name==="due")&&(el.validity.badInput||!validDate(v)||el.validity.rangeOverflow||el.validity.rangeUnderflow))return invalid(el,"请为「"+fieldLabels[name]+"」选择有效日期。");
+    if(amountNames.includes(name)&&(el.validity.badInput||!validFee(v)))return invalid(el,"「"+fieldLabels[name]+"」须为非负金额，最多两位小数。");
+    if(name==="words"&&(el.validity.badInput||!validWords(v)))return invalid(el,"「字数」须为非负整数。");
+  }
+  return true;
+}
+form.addEventListener("input",e=>{if(e.target.hasAttribute("aria-invalid")){e.target.removeAttribute("aria-invalid");e.target.removeAttribute("aria-describedby");formError();}});
+
+function editRow(event){const card=event.target.closest(".order-item");if(card&&orders.has(card.dataset.key))openEditor(orders.get(card.dataset.key));}
+function busy(flag) {
+  writing=flag;
+  for(const id of ["saveOrder","confirmRemove","cancelEdit","closeEditor","deleteOrder","applyImport","keep"]) $(id).disabled=flag;
+  $("add").disabled=flag||(!ready&&(hosted||!storageIssue));
+  $("saveOrder").textContent=flag?"正在保存…":editing?"保存修改":"保存单子";
+}
+async function persist(removing) {
+  if(writing||!editor.hasAttribute("open")||(removing&&!editing))return;
+  if(!removing&&!validateEditor())return;
+  let cmd;
+  try {cmd=removing?{kind:"remove",key:editing.key}:{kind:"put",records:[takeValues()]};}
+  catch(e){formError(e.message);return;}
+  const original=editing;
+  busy(true);formError();
+  try {
+    if(!hosted) {try{navigator.storage?.persist?.().catch(()=>{});}catch{}}
+    await runInOrder(()=>commit(cmd,original));
+    if(confirmBox.hasAttribute("open"))closeDialog(confirmBox);closeDialog(editor);
+    if(!removing)rememberSchool(cmd.records[0].school);
+    const row=[...$("rows").children].find(item=>item.dataset.key===draftKey)?.querySelector(".edit-summary");
+    (row||$("add")).focus({preventScroll:true});
+    toast(removing?"单子已删除":hosted?"已保存到私人账号":"已保存到本机数据库");
+  } catch(e) {
+    if(confirmBox.hasAttribute("open"))closeDialog(confirmBox);
+    if(!hosted&&e.storageFailure){storageIssue=true;syncWarning="本机没有保存成功。请导出备份，然后在系统 Safari 或 Chrome 打开。";showStorage();formError("尚未保存，当前填写的内容仍在。");showRescue(removing?null:cmd.records[0]);return;}
+    formError((e.message||"写入失败。")+" 请保留当前表单，重新读取或重试。");
+  } finally {busy(false);}
+}
+function backupDocument(list) {
+  return {format:backupFormat,version:3,exportedAt:new Date().toISOString(),orders:list};
+}
+function readBackup(input) {
+  if (!input||input.format!==backupFormat||![1,2,3].includes(input.version)) throw Error("请选择稿簿导出的 JSON 备份文件。");
+  return checkedList(input.orders,input.version===1);
+}
+function planRestore(list,label) {
+  pendingImport=list;const known=orders,missing=list.filter(r=>!known.has(r.key));
+  $("importTitle").textContent=label;
+  $("importDetail").textContent="备份共 "+list.length+" 笔，可补回 "+missing.length+" 笔，已有 "+(list.length-missing.length)+" 笔将跳过。";
+  $("importPreview").hidden=false;$("applyImport").disabled=!missing.length||(!ready&&hosted);
+  $("backupMessage").textContent="";
+}
+async function renderBackups() {
+  const owner=scope;
+  $("backupMode").textContent=hosted?"私人网页版使用账号数据库保存。每次写入成功后，此浏览器另留备份。":"免登录本机版。订单和自动备份保存在当前浏览器。换浏览器、设备或网址时，可用 JSON 迁移记录。";
+  $("backupJson").disabled=!ready&&!storageIssue;$("backupSlots").replaceChildren();
+  if(!owner) {$("backupSlots").textContent="账号连接成功后可读取对应备份。";return;}
+  let data={};
+  try{data=(!hosted&&readFallback(owner))||await slotTransaction(owner,false,s=>s);}catch{try{data=await slotTransaction(owner,false,s=>s);}catch{}}
+
+  if(owner!==scope)return;
+  const recent=bestSnapshot([data.recent,readMirror(owner),data.primary]),previous=validSnapshot(data.previous);
+  for(const [name,snap] of [["最近一次",recent],["前一次",previous]]) {
+    const line=document.createElement("div");line.className="backup-slot";const copy=span("","");
+    copy.append(span("",name));const desc=document.createElement("small");
+    desc.textContent=snap?new Date(snap.at).toLocaleString("zh-CN",{hour12:false})+" · "+snap.state.orders.length+" 笔":"暂无备份";copy.append(desc);line.append(copy);
+    const btn=document.createElement("button");btn.type="button";btn.className="link-btn";btn.textContent="恢复"+name+"备份";btn.disabled=!snap;
+    if(snap)btn.addEventListener("click",()=>planRestore(snap.state.orders, name+"浏览器备份"));line.append(btn);$("backupSlots").append(line);
+  }
+}
+async function openBackups() {
+  pendingImport=null;$("importPreview").hidden=true;$("backupMessage").textContent="";
+  openDialog(backupBox);await renderBackups();
+}
+async function restore() {
+  if(writing||!pendingImport)return;busy(true);
+  const before=new Set(orders.keys()),list=pendingImport;
+  try {
+    await runInOrder(()=>commit({kind:"import",records:list}));
+    $("importPreview").hidden=true;pendingImport=null;await renderBackups();
+    const count=list.filter(r=>!before.has(r.key)&&orders.has(r.key)).length;
+    $("backupMessage").textContent="恢复完成，补回 "+count+" 笔，现有记录共 "+orders.size+" 笔。";
+  }catch(e){$("backupMessage").textContent=e.message||"恢复失败，原有记录已保留。";
+    if(e.storageFailure){storageIssue=true;syncWarning="浏览器无法保存。请用系统 Safari 或 Chrome 打开，再导入原备份。";showStorage();showRescue();}}
+  finally{busy(false);}
+}
+
+$("add").addEventListener("click",()=>openEditor());
+$("emptyAction").addEventListener("click",()=>{if(orders.size)showView("all",true);else openEditor();});
+$("closeEditor").addEventListener("click",()=>closeDialog(editor));$("cancelEdit").addEventListener("click",()=>closeDialog(editor));
+$("rows").addEventListener("click",editRow);
+
+form.addEventListener("submit",e=>{e.preventDefault();persist(false);});
+for(const name of ["fee","deposit","balance"])form.elements[name].addEventListener("input",updateHint);
+$("deleteOrder").addEventListener("click",()=>{
+  if(!editing||writing)return;
+  const detail=[editing.code,editing.major,editing.teacher,editing.date].filter(s=>s.trim()).join(" · ");
+  $("deleteSummary").textContent=(detail?detail+"。 ":"")+"确认后会从订单列表删除。";
+  openDialog(confirmBox);$("keep").focus();
+});
+$("keep").addEventListener("click",()=>closeDialog(confirmBox));$("confirmRemove").addEventListener("click",()=>persist(true));
+for(const d of [editor,confirmBox,backupBox])d.addEventListener("cancel",e=>{if(writing)e.preventDefault();});
+for(const item of document.querySelectorAll("[data-filter]"))item.addEventListener("click",()=>showView(item.dataset.filter));
+for(const item of document.querySelectorAll("[data-view]"))item.addEventListener("click",()=>showView(item.dataset.view,true,true));
+$("filterSelect").addEventListener("change",e=>showView(e.target.value));
+$("search").addEventListener("input",render);$("sort").addEventListener("change",render);
+for(const b of document.querySelectorAll("[data-sort-field]"))b.addEventListener("click",()=>{
+  const field=b.dataset.sortField,[key,dir]=$("sort").value.split("-");
+  $("sort").value=field+"-"+(field===key?(dir==="asc"?"desc":"asc"):(field==="due"?"asc":"desc"));render();
+});
+$("exportToggle").addEventListener("click",()=>setExportMenu($("exportMenu").hidden));
+$("exportToggle").addEventListener("keydown",e=>{if(e.key==="ArrowDown"){e.preventDefault();setExportMenu(true,true);}});
+document.addEventListener("click",e=>{if(!$("exportWrap").contains(e.target))setExportMenu(false);});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("exportMenu").hidden)setExportMenu(false,true);});
+$("openBackups").addEventListener("click",openBackups);
+$("closeBackup").addEventListener("click",()=>{if(!writing)closeDialog(backupBox);});
+$("backupJson").addEventListener("click",()=>{
+  if(storageIssue){showRescue();return;}
+  if(!ready)return;
+  downloadFile(new Blob([JSON.stringify(backupDocument([...orders.values()]),null,2)],{type:"application/json;charset=utf-8"}),"稿簿-订单备份-"+localDate()+".json");
+  $("backupMessage").textContent="已生成全部 "+orders.size+" 笔单子的 JSON 备份。";
+});
+$("importChoose").addEventListener("click",()=>{$("backupFile").value="";$("backupFile").click();});
+$("backupFile").addEventListener("change",async e=>{
+  const f=e.target.files[0];if(!f)return;
+  pendingImport=null;$("importPreview").hidden=true;
+  try {
+    const records=readBackup(JSON.parse((await f.text()).replace(/^\uFEFF/,"")));planRestore(records,f.name);
+  } catch(err){$("backupMessage").textContent="导入失败。"+(err instanceof SyntaxError?"文件不是有效 JSON。":err.message);}
+});
+$("cancelImport").addEventListener("click",()=>{pendingImport=null;$("importPreview").hidden=true;});
+$("applyImport").addEventListener("click",restore);
+$("retryLoad").addEventListener("click",()=>{checkedLegacy=false;refresh();});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){refresh();scheduleMidnight();}});
+window.addEventListener("pageshow",e=>{if(e.persisted)refresh();});
+window.addEventListener("online",()=>refresh());
+window.addEventListener("storage",e=>{if(e.key?.startsWith(oldPrefix)){checkedLegacy=false;refresh();}else if(!hosted&&scope&&(e.key===mirrorKey(scope)||e.key?.startsWith("gaobu:journal:v3:"+scope+":")))refresh();});
+setInterval(()=>{if(hosted&&!document.hidden&&!writing&&Date.now()-refreshedAt>55000)refresh();},60000);
+
+// CSV 使用 UTF-8 BOM 和双引号转义，文本中的公式前缀作为普通文字导出。
+function csvCell(value) {
+  let text = String(value ?? "");
+  if (/^(?:[\s\uFEFF]*[=+\-@]|[\t\r\n])/.test(text)) text = "'" + text;
+  return '"' + text.replace(/"/g,'""') + '"';
+}
+function csvFile(list) {
+  const lines = [fields.map(([,label]) => csvCell(label)).join(",")];
+  for (const order of list) lines.push(fields.map(([name]) => csvCell(order[name])).join(","));
+  return new Blob(["\uFEFF",lines.join("\r\n"),"\r\n"], {type:"text/csv;charset=utf-8"});
+}
+
+// 创建标准 OOXML 工作簿。ZIP 采用无压缩存储，整个文件可离线运行。
+const xmlHeader = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+const sheetNS = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
+const relNS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+const packageRelNS = "http://schemas.openxmlformats.org/package/2006/relationships";
+function xmlText(value) {
+  return String(value).replace(/_x[0-9a-f]{4}_/gi, match => "_x005F_" + match.slice(1))
+    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, c => "_x" + c.charCodeAt(0).toString(16).padStart(4,"0") + "_")
+    .replace(/[\ud800-\udfff\ufffe\uffff]/gu,"\ufffd")
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/\r/g,"&#13;");
+}
+function textCell(ref, value, style = 0) {
+  return '<c r="' + ref + '" s="' + style + '" t="inlineStr"><is><t xml:space="preserve">' + xmlText(value) + "</t></is></c>";
+}
+function numberCell(ref, value, style) {
+  return '<c r="' + ref + '" s="' + style + '"><v>' + value + "</v></c>";
+}
+function excelCell(name, ref, value) {
+  if (value === "") return '<c r="' + ref + '"/>';
+  if (amountNames.includes(name) || name === "words") {
+    // Excel 的数值精度为 15 位，更长的数字作为文本保留全部位数。
+    if (value.replace(".","").replace(/^0+/,"").length > 15) return textCell(ref,value);
+    return numberCell(ref, value, name === "words" ? 4 : 3);
+  }
+  if ((name === "date" || name === "due") && value >= "1900-01-01") {
+    const serial = dayNumber(value) + 25569 - (value < "1900-03-01" ? 1 : 0);
+    if (Number.isFinite(serial)) return numberCell(ref,serial,2);
+  }
+  return textCell(ref, value, name === "note" ? 5 : 0);
+}
+function worksheet(list) {
+  const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  const range = "A1:" + letters[fields.length-1] + (list.length+1);
+  const widths = [15,18,19,16,32,22,15,15,21,19,19,44,16,18,16,18,18,22,16];
+  const header = fields.map(([,label], i) => textCell(letters[i]+"1",label,1)).join("");
+  const body = list.map((order, i) => {
+    const row = i+2;
+    const cells = fields.map(([name], j) => excelCell(name,letters[j]+row,order[name])).join("");
+    return '<row r="' + row + '">' + cells + "</row>";
+  }).join("");
+  return xmlHeader + '<worksheet xmlns="' + sheetNS + '"><dimension ref="' + range + '"/>' +
+    '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>' +
+    '<sheetFormatPr defaultRowHeight="18"/><cols>' + widths.map((w,i) => '<col min="' + (i+1) + '" max="' + (i+1) + '" width="' + w + '" customWidth="1"/>').join("") +
+    '</cols><sheetData><row r="1" ht="25" customHeight="1">' + header + "</row>" + body + '</sheetData><autoFilter ref="' + range + '"/></worksheet>';
+}
+const workbookStyles = xmlHeader + '<styleSheet xmlns="' + sheetNS + '">' +
+  '<numFmts count="1"><numFmt numFmtId="164" formatCode="yyyy-mm-dd"/></numFmts>' +
+  '<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts>' +
+  '<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF265641"/><bgColor indexed="64"/></patternFill></fill></fills>' +
+  '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>' +
+  '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+  '<cellXfs count="6"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>' +
+  '<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/>' +
+  '<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>' +
+  '<xf numFmtId="4" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>' +
+  '<xf numFmtId="3" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>' +
+  '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf></cellXfs>' +
+  '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+const crcTable = Uint32Array.from({length:256}, (_, index) => {
+  let crc = index;
+  for (let b=0; b<8; b++) crc = crc & 1 ? (crc >>> 1) ^ 0xedb88320 : crc >>> 1;
+  return crc >>> 0;
+});
+function crc32(bytes) {
+  let crc = 0xffffffff;
+  for (const byte of bytes) crc = (crc >>> 8) ^ crcTable[(crc ^ byte) & 255];
+  return (crc ^ 0xffffffff) >>> 0;
+}
+function zipFiles(parts) {
+  const encoder = new TextEncoder();
+  const local = [], central = [];
+  let offset = 0, centralSize = 0;
+  for (const [path, content] of parts) {
+    const name = encoder.encode(path), bytes = encoder.encode(content), crc = crc32(bytes);
+    const localHead = new Uint8Array(30), l = new DataView(localHead.buffer);
+    l.setUint32(0,0x04034b50,true); l.setUint16(4,20,true); l.setUint16(6,0x800,true);
+    l.setUint16(12,0x21,true); l.setUint32(14,crc,true);
+    l.setUint32(18,bytes.length,true); l.setUint32(22,bytes.length,true); l.setUint16(26,name.length,true);
+    local.push(localHead, name, bytes);
+    const centralHead = new Uint8Array(46), c = new DataView(centralHead.buffer);
+    c.setUint32(0,0x02014b50,true); c.setUint16(4,20,true); c.setUint16(6,20,true);
+    c.setUint16(8,0x800,true); c.setUint16(14,0x21,true); c.setUint32(16,crc,true);
+    c.setUint32(20,bytes.length,true); c.setUint32(24,bytes.length,true); c.setUint16(28,name.length,true); c.setUint32(42,offset,true);
+    central.push(centralHead, name);
+    centralSize += centralHead.length + name.length;
+    offset += localHead.length + name.length + bytes.length;
+  }
+  const end = new Uint8Array(22), e = new DataView(end.buffer);
+  e.setUint32(0,0x06054b50,true); e.setUint16(8,parts.length,true); e.setUint16(10,parts.length,true);
+  e.setUint32(12,centralSize,true); e.setUint32(16,offset,true);
+  return new Blob([...local,...central,end], {type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+}
+function xlsxFile(list) {
+  const contentTypes = xmlHeader + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>' +
+    '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+    '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
+    '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>';
+  const rootRels = xmlHeader + '<Relationships xmlns="' + packageRelNS + '"><Relationship Id="rId1" Type="' + relNS + '/officeDocument" Target="xl/workbook.xml"/></Relationships>';
+  const book = xmlHeader + '<workbook xmlns="' + sheetNS + '" xmlns:r="' + relNS + '"><bookViews><workbookView/></bookViews><sheets><sheet name="单子明细" sheetId="1" r:id="rId1"/></sheets></workbook>';
+  const bookRels = xmlHeader + '<Relationships xmlns="' + packageRelNS + '"><Relationship Id="rId1" Type="' + relNS + '/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="' + relNS + '/styles" Target="styles.xml"/></Relationships>';
+  return zipFiles([["[Content_Types].xml",contentTypes],["_rels/.rels",rootRels],["xl/workbook.xml",book],
+    ["xl/_rels/workbook.xml.rels",bookRels],["xl/styles.xml",workbookStyles],["xl/worksheets/sheet1.xml",worksheet(list)]]);
+}
+function downloadFile(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+function exportAll(type) {
+  if (!ready) return;
+  setExportMenu(false,true);
+  const all=[...orders.values()].sort(compareOrders);
+  try {
+    downloadFile(type==="csv"?csvFile(all):xlsxFile(all),"稿簿-全部单子-"+localDate()+"."+type);
+    toast("已生成 "+all.length+" 笔单子的 "+(type==="csv"?"CSV":"Excel")+" 文件");
+  } catch {toast("导出失败，请重试。");}
+}
+$("exportXlsx").addEventListener("click",()=>exportAll("xlsx"));$("exportCsv").addEventListener("click",()=>exportAll("csv"));
+$("downloadSource").addEventListener("click",()=>downloadFile(sourceHtml,"稿簿-单子管理系统.html"));
+window.gaobuStarted=true;render();refresh();scheduleMidnight();
+
+</script>
+</body>
+</html>
